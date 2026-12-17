@@ -154,6 +154,14 @@ try {
     .getByRole("button", { name: "Đăng xuất" })
     .click();
   await p.locator(".auth-panel").waitFor();
+  await fill("email", "admin@example.test");
+  await fill("password", "example-password");
+  await click("Đăng nhập");
+  await click("Nhật ký quản trị");
+  await p.getByRole("heading", { name: "Nhật ký quản trị" }).waitFor();
+  await p.getByRole("alert").waitFor({ state: "hidden" });
+  await p.locator(".audit-filters select").first().selectOption("update");
+  await p.getByRole("heading", { name: "Nhật ký quản trị" }).waitFor();
   console.log(
     "PASS API browser: recovery, login, add, edit, reload, recommendation, logout, no browser storage",
   );
