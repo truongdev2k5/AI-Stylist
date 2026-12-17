@@ -94,6 +94,17 @@ try {
     .waitFor();
   await click("Đóng");
   await click("Gợi ý hôm nay");
+  await click("Tự do");
+  await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).check();
+  await p.getByRole("checkbox", { name: "Không dùng giày", exact: true }).check();
+  assert.equal(await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).isChecked(), false);
+  await p.getByRole("checkbox", { name: "Ưu tiên món yêu thích", exact: true }).check();
+  await click("Áp dụng");
+  await click("Gợi ý lại");
+  await click("Đã chọn 2 yêu cầu");
+  await click("Đặt lại");
+  await click("Áp dụng");
+  await click("Gợi ý lại");
   await p.locator("button.look").first().click();
   await click("Chọn bộ này");
   await p.locator("dialog").waitFor({ state: "hidden" });

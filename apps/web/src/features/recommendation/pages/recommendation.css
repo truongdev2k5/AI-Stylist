@@ -56,6 +56,57 @@
 .refine svg {
   color: var(--lime);
 }
+.refine > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.requirement-picker {
+  position: relative;
+  flex: 1;
+}
+.requirement-picker > button {
+  width: 100%;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  background: #fafbf8;
+}
+.requirement-picker svg {
+  color: inherit;
+}
+.requirement-picker fieldset {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(460px, 85vw);
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #0002;
+}
+.requirement-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+.requirement-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.requirement-options input {
+  width: 16px;
+  height: 16px;
+  accent-color: #50632c;
+}
+.requirement-picker footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
 .result-heading {
   margin: 30px 0 16px;
 }
@@ -205,8 +256,16 @@ button.piece:hover,
     flex-wrap: wrap;
     gap: 8px;
   }
-  .refine label {
+  .refine > span {
     width: 100%;
+  }
+  .requirement-picker {
+    min-width: 0;
+  }
+  .requirement-picker fieldset {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
   }
   .refine button.primary {
     padding: 0 10px;

@@ -14,13 +14,14 @@ import {
 import type { Garment } from "../../wardrobe/types/garment";
 import { LookCard } from "../components/LookCard";
 import { LookDetail } from "../components/LookDetail";
+import { RequirementPicker } from "../components/RequirementPicker";
 import {
-  directions,
   eligible,
   generate,
   keyOf,
   occasions,
-  type Direction,
+  requirementOptions,
+  type Requirements,
   type Occasion,
   type Outfit,
 } from "../services/outfits";
@@ -29,7 +30,7 @@ import "./recommendation.css";
 const icons = [BriefcaseBusiness, Coffee, Heart, PartyPopper];
 type Result = {
   occasion: Entry;
-  direction: Direction;
+  requirements: Requirements;
   round: number;
   looks: Outfit[];
   reason: string;
@@ -37,17 +38,17 @@ type Result = {
 function request(
   items: Garment[],
   occasion: Entry,
-  direction: Direction,
+  requirements: Requirements,
   round = 0,
 ): Result {
   return {
     occasion,
-    direction,
+    requirements,
     round,
     ...generate(
       items,
       occasion.base as Occasion,
-      direction,
+      requirements,
       round,
       occasion.id,
     ),
@@ -58,18 +59,20 @@ export function RecommendationPage({
   onBack,
   dispatch,
   onFeedback,
+  personalizationAvailable,
 }: {
   items: Garment[];
   onBack: () => void;
   dispatch: (a: Action) => Promise<boolean>;
   onFeedback: () => void;
+  personalizationAvailable: boolean;
 }) {
   const choices = useCatalog().occasion.filter((e) => e.active);
   const [history, setHistory] = useState(() => [
-    ...(choices.length ? [request(items, choices[0], "Tự do")] : []),
+    ...(choices.length ? [request(items, choices[0], {})] : []),
   ]);
   const current = history[history.length - 1];
-  const [direction, setDirection] = useState<Direction>("Tự do");
+  const [requirements, setRequirements] = useState<Requirements>({});
   const [detail, setDetail] = useState<number>();
   const [chosen, setChosen] = useState("");
   const [skipped, setSkipped] = useState(false);
@@ -87,15 +90,15 @@ export function RecommendationPage({
   function show(next: Result) {
     setSkipped(false);
     setHistory((prev) => [...prev.slice(-9), next]);
-    setDirection(next.direction);
+    setRequirements(next.requirements);
     setChosen("");
   }
   function regenerate() {
     const next = request(
       items,
       current.occasion,
-      direction,
-      direction === current.direction ? current.round + 1 : 0,
+      requirements,
+      JSON.stringify(requirements) === JSON.stringify(current.requirements) ? current.round + 1 : 0,
     );
     show(next);
   }
@@ -112,7 +115,7 @@ export function RecommendationPage({
   function undo() {
     setSkipped(false);
     setHistory(history.slice(0, -1));
-    setDirection(history[history.length - 2].direction);
+    setRequirements(history[history.length - 2].requirements);
     setChosen("");
   }
   const available = items.filter(eligible).length;
@@ -137,7 +140,7 @@ export function RecommendationPage({
                 aria-pressed={current.occasion === occasion}
                 onClick={() => {
                   if (occasion !== current.occasion)
-                    show(request(items, occasion, direction));
+                    show(request(items, occasion, requirements));
                 }}
               >
                 <Icon />
@@ -147,16 +150,9 @@ export function RecommendationPage({
           })}
         </div>
         <div className="refine">
-          <label htmlFor="direction">Yêu cầu thêm</label>
-          <select
-            id="direction"
-            value={direction}
-            onChange={(e) => setDirection(e.target.value as Direction)}
-          >
-            {directions.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
+          <span>Yêu cầu thêm</span>
+          <RequirementPicker value={requirements} apply={setRequirements}
+            personalizationAvailable={personalizationAvailable} />
           <button className="primary" onClick={regenerate}>
             <Sparkles />
             Gợi ý lại
@@ -169,9 +165,8 @@ export function RecommendationPage({
             {current.looks.length} bộ phối · {current.occasion.name}
           </h2>
           <small>
-            {current.direction === "Tự do"
-              ? "Từ những món có sẵn trong tủ của bạn"
-              : current.direction}
+            {requirementOptions.filter(([key]) => current.requirements[key])
+              .map(([, label]) => label).join(" · ") || "Từ những món có sẵn trong tủ của bạn"}
           </small>
         </div>
         {history.length > 1 && (

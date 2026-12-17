@@ -352,6 +352,7 @@ function Workspace({
           <RecommendationPage
             key={JSON.stringify(catalog)}
             dispatch={dispatch}
+            personalizationAvailable={personalize}
             onFeedback={() => navigate("Phản hồi")}
             items={items
               .filter((i) =>
