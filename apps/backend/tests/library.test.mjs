@@ -9,7 +9,7 @@ test("library samples become private wardrobe items", async () => {
   const sample = { id: "female-ao-001", base: categories[0], name: "Sample", color: "White", style: "Simple", gender: "female" };
   const library = { list: async () => [sample], photo: async (id) => { assert.equal(id, sample.id); return image; } };
   const origin = "http://127.0.0.1:3210";
-  const { api, pg } = await fixture(origin, library);
+  const { api, db, pg, photos } = await fixture(origin, library);
   async function request(path, body, cookie) {
     return api.request("/api/" + path, {
       method: body ? "POST" : "GET",
@@ -35,11 +35,24 @@ test("library samples become private wardrobe items", async () => {
     assert.equal(items[0].fromLibrary, true);
     const reloaded = await (await request("items", null, cookie)).json();
     assert.equal(reloaded[0].fromLibrary, true);
-    const edited = await request("items", { ...items[0], name: "Updated sample" }, cookie);
+    const { image: originalImage, ...edit } = items[0];
+    const edited = await request("items", { ...edit, name: "Updated sample" }, cookie);
     assert.equal(edited.status, 200);
-    assert.equal((await edited.json())[0].fromLibrary, true);
+    const [updated] = await edited.json();
+    assert.equal(updated.fromLibrary, true);
+    assert.equal(updated.image, originalImage);
+    assert.equal((await request("items", {
+      ...updated, image: "data:image/webp;base64," + image.toString("base64"),
+    }, cookie)).status, 400);
+    assert.equal(photos.size, 1);
+    const [count] = await db.tx((q) => q(
+      "SELECT count(*)::int AS n FROM garment_images WHERE garment_id=$1", [updated.id],
+    ));
+    assert.equal(count.n, 1);
     assert.ok(items[0].image.startsWith("/api/photos/"));
-    assert.equal((await request(items[0].image.slice(5), null, cookie)).status, 200);
+    const retainedPhoto = await request(updated.image.slice(5), null, cookie);
+    assert.equal(retainedPhoto.status, 200);
+    assert.deepEqual(Buffer.from(await retainedPhoto.arrayBuffer()), image);
     const other = await request("auth/login", { email: "other-library@example.test", password: "example-test" });
     const otherCookie = other.headers.getSetCookie()[0].split(";")[0];
     assert.equal((await request(items[0].image.slice(5), null, otherCookie)).status, 404);

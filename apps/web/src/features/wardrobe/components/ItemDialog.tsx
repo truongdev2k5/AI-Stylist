@@ -3,6 +3,7 @@ import { useCatalog, label } from "../../../shared/catalog";
 import { states, type Garment } from "../types/garment";
 import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
+import { online } from "../../../shared/api";
 
 type Props = {
   initial?: Garment;
@@ -53,9 +54,9 @@ export function ItemDialog({ initial, close, save }: Props) {
           status: field("status") as Garment["status"],
           category: field("category") as Garment["category"],
           image:
-            photo instanceof File && photo.size
+            !initial && photo instanceof File && photo.size
               ? await readPhoto(photo)
-              : initial?.image,
+              : online ? undefined : initial?.image,
         }))
       ) {
         setError("Chưa lưu được. Kiểm tra dữ liệu và thử lại.");
