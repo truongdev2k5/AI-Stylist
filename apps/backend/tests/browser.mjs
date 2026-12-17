@@ -95,6 +95,11 @@ try {
   await click("Đóng");
   await click("Gợi ý hôm nay");
   await click("Tự do");
+  const picker = p.locator(".requirement-picker");
+  assert.equal(await picker.locator("legend").count(), 0);
+  const pickerWidth = (await picker.boundingBox()).width;
+  const briefWidth = (await p.locator(".brief").boundingBox()).width;
+  assert.ok(pickerWidth > briefWidth * 0.9);
   await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).check();
   await p.getByRole("checkbox", { name: "Không dùng giày", exact: true }).check();
   assert.equal(await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).isChecked(), false);

@@ -39,6 +39,9 @@
   border-color: #c4de75;
 }
 .refine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label action" "picker picker";
   margin-top: 22px;
   align-items: center;
   border-top: 1px solid var(--line);
@@ -57,12 +60,17 @@
   color: var(--lime);
 }
 .refine > span {
+  grid-area: label;
   font-size: 13px;
   font-weight: 500;
 }
 .requirement-picker {
+  grid-area: picker;
   position: relative;
-  flex: 1;
+  min-width: 0;
+}
+.refine > button {
+  grid-area: action;
 }
 .requirement-picker > button {
   width: 100%;
@@ -78,7 +86,7 @@
   z-index: 5;
   top: calc(100% + 6px);
   left: 0;
-  width: min(460px, 85vw);
+  width: 100%;
   padding: 16px;
   background: white;
   border: 1px solid var(--line);

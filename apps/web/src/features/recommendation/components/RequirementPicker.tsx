@@ -15,8 +15,7 @@ export function RequirementPicker({ value, apply, personalizationAvailable }: {
       onClick={() => { if (!open) setDraft(value); setOpen(!open); }}>
       {count ? "Đã chọn " + count + " yêu cầu" : "Tự do"} <ChevronDown />
     </button>
-    {open && <fieldset id="requirement-options">
-      <legend>Chọn nhiều yêu cầu</legend>
+    {open && <fieldset id="requirement-options" aria-label="Yêu cầu thêm">
       <div className="requirement-options">
         {requirementOptions.map(([key, label]) => <label key={key}>
           <input type="checkbox" checked={!!draft[key]} disabled={key === "personal" && !personalizationAvailable}
