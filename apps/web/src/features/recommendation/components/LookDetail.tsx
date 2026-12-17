@@ -17,8 +17,8 @@ type Props = {
   occasion: Occasion;
   close: () => void;
   update: (next: Outfit) => void;
-  choose: () => void;
-  skip: () => void;
+  choose: () => Promise<boolean>;
+  skip: () => Promise<boolean>;
 };
 export function LookDetail({
   items,
@@ -31,6 +31,21 @@ export function LookDetail({
   skip,
 }: Props) {
   const [target, setTarget] = useState<Garment>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function decide(action: () => Promise<boolean>) {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      if (!(await action()))
+        setError("Không thể lưu lựa chọn. Vui lòng thử lại hoặc tạo gợi ý mới.");
+    } catch {
+      setError("Không thể lưu lựa chọn. Vui lòng thử lại.");
+    } finally {
+      setPending(false);
+    }
+  }
   const choices = target ? replacements(items, look, target) : [];
   if (target)
     return (
@@ -61,7 +76,7 @@ export function LookDetail({
       </Dialog>
     );
   return (
-    <Dialog title={"Bộ phối · " + title} close={close}>
+    <Dialog title={"Bộ phối · " + title} close={() => { if (!pending) close(); }}>
       <p>{explain(look, occasion, title)}</p>
       {look.map((g) => (
         <div className="piece" key={g.id}>
@@ -70,14 +85,16 @@ export function LookDetail({
             {g.name}
             <small>{g.color}</small>
           </span>
-          <button aria-label={"Đổi " + g.name} onClick={() => setTarget(g)}>
+          <button disabled={pending} aria-label={"Đổi " + g.name} onClick={() => setTarget(g)}>
             <ArrowLeftRight /> Đổi
           </button>
         </div>
       ))}
+      {error && <p role="alert">{error}</p>}
+      {pending && <p role="status">Đang lưu lựa chọn…</p>}
       <footer>
-        <button onClick={skip}>Bỏ qua bộ này</button>
-        <button className="primary" onClick={choose}>
+        <button disabled={pending} onClick={() => void decide(skip)}>Bỏ qua bộ này</button>
+        <button className="primary" disabled={pending} onClick={() => void decide(choose)}>
           Chọn bộ này
         </button>
       </footer>

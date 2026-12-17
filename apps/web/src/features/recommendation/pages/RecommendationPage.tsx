@@ -222,7 +222,7 @@ export function RecommendationPage({
                 decision(current.looks[detail], current.occasion.id, "skipped"),
               ))
             )
-              return;
+              return false;
             const looks = current.looks.filter((_, i) => i !== detail);
             show({
               ...current,
@@ -233,6 +233,7 @@ export function RecommendationPage({
             });
             setSkipped(true);
             close();
+            return true;
           }}
           choose={async () => {
             setSkipped(false);
@@ -246,10 +247,11 @@ export function RecommendationPage({
                   ),
                 ))
               )
-                return;
+                return false;
 
             setChosen(keyOf(current.looks[detail]));
             close();
+            return true;
           }}
         />
       )}

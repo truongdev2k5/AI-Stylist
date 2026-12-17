@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { fixture } from "./fixture.mjs";
+import { record, history } from "../src/modules/feedback/events.ts";
 const origin = "http://127.0.0.1:3210";
 const { api, db, pg, sent, photos } = await fixture(origin);
 function client() {
@@ -130,6 +131,30 @@ test("API V3", async (t) => {
         assert.deepEqual(await other("items"), []);
       },
     );
+    await t.test("choose and skip with restricted application privileges", async () => {
+      const rollback = new Error("rollback test role and records");
+      await assert.rejects(
+        db.tx(async (q) => {
+          await q("CREATE ROLE feedback_test_app");
+          await q("GRANT USAGE ON SCHEMA ai_stylist TO feedback_test_app");
+          await q("GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA ai_stylist TO feedback_test_app");
+          await q("GRANT UPDATE (display_name) ON user_profiles TO feedback_test_app");
+          await q("GRANT UPDATE (name) ON garments TO feedback_test_app");
+          await q("GRANT UPDATE (active) ON occasions TO feedback_test_app");
+          await q("GRANT UPDATE (status) ON recommendations TO feedback_test_app");
+          await q("SET LOCAL ROLE feedback_test_app");
+          for (const kind of ["chosen", "skipped"])
+            await record(q, id, {
+              type: "decision",
+              entry: { id: crypto.randomUUID(), occasion, kind, outfit: [item] },
+            });
+          const entries = await history(q, id);
+          assert.deepEqual(entries.map((e) => e.entry.kind).sort(), ["chosen", "skipped"]);
+          throw rollback;
+        }),
+        (e) => e === rollback,
+      );
+    });
     await t.test(
       "history survives edit and deletion, excludes private photo",
       async () => {

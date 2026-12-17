@@ -39,8 +39,11 @@ export async function record(q: Query, id: string, input: unknown) {
     );
     if (!occasion) fail(409, "Hoàn cảnh không còn hoạt động.");
     const types = await catalog(q, "category");
+    // Lock the underlying rows: the application role can read the view
+    // but deliberately has no UPDATE privilege on it.
+    await q("SELECT garment_id FROM garments WHERE account_id=$1 FOR SHARE", [id]);
     const pool = await q(
-      "SELECT garment_id,type_id,version,name,color,attributes FROM eligible_garments WHERE account_id=$1 FOR SHARE",
+      "SELECT garment_id,type_id,version,name,color,attributes FROM eligible_garments WHERE account_id=$1",
       [id],
     );
     const parts = d.outfit.map((i) => {

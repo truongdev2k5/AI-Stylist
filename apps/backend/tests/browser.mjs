@@ -111,11 +111,22 @@ try {
   await click("Áp dụng");
   await click("Gợi ý lại");
   await p.locator("button.look").first().click();
+  await p.route("**/api/events", async (route) => {
+    if (route.request().method() === "POST")
+      await route.fulfill({ status: 409, json: { error: "Test conflict" } });
+    else await route.continue();
+  });
   await click("Chọn bộ này");
+  await p.getByRole("dialog").getByRole("alert").waitFor();
+  await p.unroute("**/api/events");
+  await click("Chọn bộ này");
+  await p.locator("dialog").waitFor({ state: "hidden" });
+  await p.locator("button.look").first().click();
+  await click("Bỏ qua bộ này");
   await p.locator("dialog").waitFor({ state: "hidden" });
   await p.reload();
   await click("Phản hồi");
-  await p.locator(".review").getByText("Váy thử").waitFor();
+  await p.locator(".review").getByText("Váy thử").first().waitFor();
   assert.deepEqual(
     await p.evaluate(() => [localStorage.length, sessionStorage.length]),
     [0, 0],
