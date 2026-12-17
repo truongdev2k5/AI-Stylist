@@ -15,6 +15,16 @@ export const garment = z.object({
   image: z.string().optional(),
   libraryId: z.string().max(40).optional(),
 });
+export async function checkLibraryDuplicate(q: Query, owner: string, libraryId: string) {
+  await q("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+    "wardrobe-library:" + owner + ":" + libraryId,
+  ]);
+  const [existing] = await q(
+    "SELECT garment_id FROM garments WHERE account_id=$1 AND deleted_at IS NULL AND attributes->>'libraryId'=$2 LIMIT 1",
+    [owner, libraryId],
+  );
+  if (existing) fail(409, "Mẫu này đã có trong tủ đồ của bạn.");
+}
 export async function items(q: Query, owner: string) {
   const data = await q(
     `SELECT g.*, (SELECT image_id FROM garment_images i WHERE i.garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC LIMIT 1) photo

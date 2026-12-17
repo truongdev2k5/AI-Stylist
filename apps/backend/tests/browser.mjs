@@ -54,7 +54,8 @@ try {
   const second = library.locator("article").filter({ hasText: samples[1].name });
   await first.getByRole("button", { name: "Thêm vào tủ" }).click();
   await first.getByRole("button", { name: "Đã thêm" }).waitFor();
-  assert.equal(await first.getByRole("button", { name: "Đã thêm" }).isDisabled(), true);
+  await first.getByRole("button", { name: "Đã thêm" }).click();
+  await first.getByRole("status").getByText("Mẫu này đã có trong tủ đồ của bạn.").waitFor();
   assert.equal(await library.isVisible(), true);
   await second.getByRole("button", { name: "Thêm vào tủ" }).click();
   await second.getByRole("button", { name: "Đã thêm" }).waitFor();

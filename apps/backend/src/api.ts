@@ -17,7 +17,7 @@ import {
   type StoragePort,
   decodePhoto,
 } from "./infrastructure/storage/private.ts";
-import { items, garment, save } from "./modules/wardrobe/items.ts";
+import { items, garment, save, checkLibraryDuplicate } from "./modules/wardrobe/items.ts";
 import { fileLibrary, type LibraryPort } from "./modules/wardrobe/library.ts";
 import { catalog, saveCatalog } from "./modules/catalog/catalog.ts";
 import { users, status } from "./modules/identity/admin.ts";
@@ -142,6 +142,7 @@ export function createApi(
             const types = await catalog(q, "category");
             if (!entry || !types.some((t) => t.id === g.category && t.active && t.base === entry.base))
               fail(400, "Mẫu hoặc danh mục không còn khả dụng.");
+            await checkLibraryDuplicate(q, a.id, g.libraryId);
             const next = crypto.randomUUID();
             await storage.put(next, await library.photo(entry.id));
             key = next;

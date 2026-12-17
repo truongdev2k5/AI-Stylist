@@ -23,6 +23,7 @@ export function LibraryDialog({ close, add, items }: {
   const [limit, setLimit] = useState(24);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<Set<string>>(() => new Set());
+  const [duplicateNotice, setDuplicateNotice] = useState<string>();
   const isAdded = (id: string) => added.has(id) || items.some((item) =>
     !item.deletedAt && (item.sourceLibraryId === id || item.libraryId === id)
   );
@@ -37,7 +38,12 @@ export function LibraryDialog({ close, add, items }: {
   const filtered = samples.filter((s) => (!group || s.category === group) && (!gender || s.gender === gender) &&
     normalize([s.name, s.color, s.style, label(category, s.category)].join(" ")).includes(normalize(query)));
   async function choose(s: Sample) {
-    if (busy || isAdded(s.id)) return;
+    if (busy) return;
+    if (isAdded(s.id)) {
+      setDuplicateNotice(s.id);
+      return;
+    }
+    setDuplicateNotice(undefined);
     setError("");
     setBusy(true);
     try {
@@ -45,6 +51,8 @@ export function LibraryDialog({ close, add, items }: {
         name: s.name, color: s.color, style: s.style, status: states[0] });
       if (ok) setAdded((previous) => new Set(previous).add(s.id));
       else setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa thêm được món đồ.");
     } finally { setBusy(false); }
   }
   return <Dialog title="Chọn từ thư viện" close={close} className="library-modal">
@@ -69,9 +77,10 @@ export function LibraryDialog({ close, add, items }: {
         {filtered.slice(0, limit).map((s) => <article key={s.id}>
           <img src={s.image} alt={s.name} loading="lazy" />
           <strong>{s.name}</strong><small>{label(category, s.category)} · {s.color} · {genderLabels[s.gender]}</small>
-          <button disabled={busy || isAdded(s.id)} onClick={() => void choose(s)}>
+          <button disabled={busy} onClick={() => void choose(s)}>
             {isAdded(s.id) ? "Đã thêm" : "Thêm vào tủ"}
           </button>
+          {duplicateNotice === s.id && <small role="status">Mẫu này đã có trong tủ đồ của bạn.</small>}
         </article>)}
       </div>
       {filtered.length > limit && <button onClick={() => setLimit(limit + 24)}>Xem thêm</button>}

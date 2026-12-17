@@ -297,7 +297,7 @@ function Workspace({
   const [confirmLogout, setConfirmLogout] = useState(false);
   const cancelLogout = () => setConfirmLogout(false);
   const [warning, setWarning] = useState("");
-  async function commit(next: Garment[]) {
+  async function commit(next: Garment[], onError?: (message: string) => void) {
     if (online) {
       const change = next.find((n) => !items.includes(n));
       if (!change) return false;
@@ -307,9 +307,9 @@ function Workspace({
         setWarning("");
         return true;
       } catch (e) {
-        setWarning(
-          e instanceof Error ? e.message : "Chưa lưu được trang phục.",
-        );
+        const message = e instanceof Error ? e.message : "Chưa lưu được trang phục.";
+        if (onError) onError(message);
+        else setWarning(message);
         return false;
       }
     }

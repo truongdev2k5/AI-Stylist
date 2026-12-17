@@ -34,6 +34,9 @@ test("library samples become private wardrobe items", async () => {
     assert.equal(items.length, 1);
     assert.equal(items[0].fromLibrary, true);
     assert.equal(items[0].sourceLibraryId, sample.id);
+    const duplicate = await request("items", { ...draft, id: crypto.randomUUID() }, cookie);
+    assert.equal(duplicate.status, 409);
+    assert.match((await duplicate.json()).error, /đã có trong tủ đồ/);
     const reloaded = await (await request("items", null, cookie)).json();
     assert.equal(reloaded[0].fromLibrary, true);
     assert.equal(reloaded[0].sourceLibraryId, sample.id);

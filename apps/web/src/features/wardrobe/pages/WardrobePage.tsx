@@ -20,7 +20,7 @@ type Props = {
   items: Garment[];
   view: View;
   navigate: (view: View) => void;
-  commit: (items: Garment[]) => Promise<boolean>;
+  commit: (items: Garment[], onError?: (message: string) => void) => Promise<boolean>;
 };
 export function WardrobePage({ items, view, navigate, commit }: Props) {
   const { category: types } = useCatalog();
@@ -81,7 +81,12 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
     (i) => !categories.includes(category) || category === i.category,
   );
   const close = () => setPanel(null);
-  const addFromLibrary = (item: Garment) => commit([item, ...items]);
+  const addFromLibrary = async (item: Garment) => {
+    let error: string | undefined;
+    const ok = await commit([item, ...items], (message) => { error = message; });
+    if (error) throw new Error(error);
+    return ok;
+  };
 
   return (
     <>
