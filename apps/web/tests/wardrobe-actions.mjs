@@ -16,10 +16,15 @@ try {
   await page.goto(`http://127.0.0.1:${address.port}`);
   await page.getByRole("button", { name: "Khám phá tủ đồ mẫu" }).click();
   await page.getByRole("button", { name: "Yêu thích Blazer màu be" }).click();
-  await page.getByRole("heading", { name: "Yêu thích", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Tủ đồ của bạn" }).waitFor();
   assert.equal(await page.getByRole("dialog").count(), 0);
   const heart = page.getByRole("button", { name: "Yêu thích Blazer màu be" });
+  await page.waitForFunction(() =>
+    document.querySelector('button[aria-label="Yêu thích Blazer màu be"]')?.getAttribute("aria-pressed") === "true",
+  );
   assert.equal(await heart.getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: /Yêu thích \d/ }).first().click();
+  await page.getByRole("heading", { name: "Yêu thích", exact: true }).waitFor();
   await heart.click();
   await page.getByText("Blazer màu be", { exact: true }).waitFor({ state: "detached" });
   assert.equal(await page.getByRole("dialog").count(), 0);
@@ -34,7 +39,7 @@ try {
   await page.getByRole("button", { name: "Tủ đồ", exact: false }).first().click();
   await page.getByRole("button", { name: "Thêm món đồ" }).click();
   assert.equal(await page.getByRole("dialog").locator('input[type="file"]').count(), 1);
-  console.log("PASS favorite navigation, removal, edit and add photo controls");
+  console.log("PASS favorite stays in wardrobe, favorites list, removal, edit and add photo controls");
 } finally {
   await browser?.close();
   await server.close();

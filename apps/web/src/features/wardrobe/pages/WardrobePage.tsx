@@ -39,10 +39,9 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
     setFavoritePending(true);
     try {
       const favorite = !item.favorite;
-      const saved = await commit(
+      await commit(
         items.map((i) => (i.id === item.id ? { ...i, favorite } : i)),
       );
-      if (saved && favorite) navigate("Yêu thích");
     } finally {
       setFavoritePending(false);
     }
