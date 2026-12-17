@@ -21,7 +21,78 @@ export const requirementOptions = [
   ["colorHarmony", "Ưu tiên phối màu hài hòa"],
 ] as const;
 export type Requirement = (typeof requirementOptions)[number][0];
-export type Requirements = Partial<Record<Requirement, boolean>>;
+export type Requirements = Partial<Record<Requirement, boolean>> & {
+  excludedCategories?: string[];
+};
+type CategoryChoice = { id: string; name: string; base: string; active: boolean };
+const aliases: Record<string, Requirement> = {
+  "khong giay": "noShoes",
+  "khong mang giay": "noShoes",
+  "khong dung giay": "noShoes",
+  "bo giay": "noShoes",
+  "them giay": "shoes",
+  "co giay": "shoes",
+  "khong tui": "noBag",
+  "khong dung tui": "noBag",
+  "them tui": "bag",
+  "khong ao khoac": "noCoat",
+  "khong dung ao khoac": "noCoat",
+  "them ao khoac": "coat",
+  "vay lien": "dress",
+  "uu tien vay lien": "dress",
+};
+export function parseRequirements(text: string, categories?: CategoryChoice[]) {
+  const keys: Requirement[] = [];
+  const unknown: string[] = [];
+  const excludedCategories: string[] = [];
+  for (const part of text.split(/[,;\n]+|\s+và\s+(?=không\s)/iu).map((s) => s.trim()).filter(Boolean)) {
+    const normalized = normalize(part);
+    const exclusion = normalized.match(/^khong (?:dung |mang |mac |chon )?(.+)$/);
+    if (categories && exclusion) {
+      const name = exclusion[1];
+      const active = categories.filter((c) => c.active);
+      let matches = active.filter((c) => normalize(c.base) === name);
+      if (!matches.length) matches = active.filter((c) => normalize(c.name) === name);
+      if (!matches.length && name === "vay")
+        matches = active.filter((c) => ["vay lien", "quan / vay"].includes(normalize(c.base)));
+      if (matches.length) {
+        excludedCategories.push(...matches.map((c) => c.id));
+        continue;
+      }
+      unknown.push(part);
+      continue;
+    }
+    const key = aliases[normalized] ??
+      requirementOptions.find(([, label]) => normalize(label) === normalized)?.[0];
+    if (key) keys.push(key);
+    else unknown.push(part);
+  }
+  return { keys, unknown, ...(categories ? { excludedCategories: [...new Set(excludedCategories)] } : {}) };
+}
+export function excludeCategory(current: Requirements, id: string, excluded: boolean): Requirements {
+  const ids = new Set(current.excludedCategories ?? []);
+  if (excluded) ids.add(id);
+  else ids.delete(id);
+  return { ...current, excludedCategories: [...ids] };
+}
+const categoryPreferences: Record<string, Requirement> = {
+  "ao khoac": "coat", "giay": "shoes", "tui": "bag", "vay lien": "dress",
+};
+export function setCategoryExclusion(current: Requirements, category: CategoryChoice, excluded: boolean) {
+  const next = excludeCategory(current, category.id, excluded);
+  const preference = categoryPreferences[normalize(category.base)];
+  if (excluded && preference) delete next[preference];
+  return next;
+}
+export function toggleCatalogRequirement(current: Requirements, key: Requirement, categories: CategoryChoice[]) {
+  const next = toggleRequirement(current, key);
+  if (next[key]) {
+    const base = Object.keys(categoryPreferences).find((b) => categoryPreferences[b] === key);
+    if (base) next.excludedCategories = (next.excludedCategories ?? []).filter((id) =>
+      !categories.some((c) => c.id === id && normalize(c.base) === base));
+  }
+  return next;
+}
 const conflicts: Partial<Record<Requirement, Requirement>> = {
   dress: "separates", separates: "dress", coat: "noCoat", noCoat: "coat",
   shoes: "noShoes", noShoes: "shoes", bag: "noBag", noBag: "bag",
@@ -93,7 +164,8 @@ export function generate(
   round = 0, signalId: string = occasion,
 ) {
   const req = requirementsOf(input);
-  const pool = items.filter(eligible);
+  const pool = items.filter((item) => eligible(item) &&
+    !req.excludedCategories?.includes(item.categoryId ?? item.category));
   const group = (type: string) => pool.filter((i) => i.category === type)
     .sort((a, b) => {
       const bonus = (g: Candidate) => Number(matchesStyle(g, occasion)) + preference(g, signalId) +
@@ -150,8 +222,13 @@ export function generate(
   const start = round % ranked.length;
   return { looks: [...ranked.slice(start), ...ranked.slice(0, start)].slice(0, 3), reason: "" };
 }
-export function replacements(items: Garment[], look: Outfit, target: Garment) {
-  return items.filter((i) => eligible(i) && i.category === target.category && !look.some((g) => g.id === i.id));
+export function replacements(items: Garment[], look: Outfit, target: Garment, requirements: Requirements = {}) {
+  return items.filter((i) => eligible(i) &&
+    !requirements.excludedCategories?.includes(i.categoryId ?? i.category) &&
+    !(requirements.noShoes && normalize(i.category) === "giay") &&
+    !(requirements.noBag && normalize(i.category) === "tui") &&
+    !(requirements.noCoat && normalize(i.category) === "ao khoac") &&
+    i.category === target.category && !look.some((g) => g.id === i.id));
 }
 export function explain(look: Outfit, occasion: Occasion, title: string = occasion) {
   const match = look.find((g) => matchesStyle(g, occasion));

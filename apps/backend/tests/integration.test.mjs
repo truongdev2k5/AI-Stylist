@@ -52,6 +52,11 @@ test("API V3", async (t) => {
       await other("auth/login", { email: "other@example.test", password });
       await admin("auth/login", { email: "admin@example.test", password });
       await user("users", null, 403);
+      await user("audit", null, 403);
+      const audit = await admin("audit");
+      assert.ok(Array.isArray(audit.entries));
+      assert.equal(typeof audit.hasMore, "boolean");
+      await admin("audit?page=-1", null, 400);
       await user("health/db");
     });
     await t.test(
@@ -75,6 +80,9 @@ test("API V3", async (t) => {
         await admin("catalog", change, 409);
         category = saved.category.find((x) => x.id === original.id);
         assert.equal(category.base, "Váy liền");
+        const audit = await admin("audit?action=update&entity=garment_types");
+        assert.ok(audit.entries.some((entry) =>
+          entry.entityId === original.id && entry.entityName === change.draft.name));
         occasion = r.occasion[0].id;
         assert.equal(
           (await db.tx((q) => q("SELECT * FROM admin_audit_logs"))).length,

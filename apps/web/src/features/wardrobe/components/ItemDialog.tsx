@@ -4,21 +4,18 @@ import { states, type Garment } from "../types/garment";
 import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
 import { online } from "../../../shared/api";
+import { preparePhoto } from "../services/preparePhoto";
+
+const styles = [
+  "Công sở", "Tối giản", "Thanh lịch", "Cổ điển", "Nữ tính",
+  "Trẻ trung", "Năng động", "Cá tính", "Đường phố", "Thể thao",
+];
 
 type Props = {
   initial?: Garment;
   close: () => void;
   save: (item: Garment) => Promise<boolean>;
 };
-
-function readPhoto(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export function ItemDialog({ initial, close, save }: Props) {
   const { category } = useCatalog();
@@ -36,11 +33,11 @@ export function ItemDialog({ initial, close, save }: Props) {
       return setError("Hãy nhập tên và màu của món đồ.");
     if (
       photo instanceof File &&
-      (photo.size > 1024 * 1024 ||
+      (photo.size > 20 * 1024 * 1024 ||
         (photo.size &&
           !["image/jpeg", "image/png", "image/webp"].includes(photo.type)))
     ) {
-      return setError("Chọn ảnh JPG, PNG hoặc WebP không quá 1 MB.");
+      return setError("Chọn ảnh JPG, PNG hoặc WebP tối đa 20 MB.");
     }
     setBusy(true);
     try {
@@ -55,7 +52,7 @@ export function ItemDialog({ initial, close, save }: Props) {
           category: field("category") as Garment["category"],
           image:
             !initial && photo instanceof File && photo.size
-              ? await readPhoto(photo)
+              ? await preparePhoto(photo)
               : online ? undefined : initial?.image,
         }))
       ) {
@@ -63,8 +60,8 @@ export function ItemDialog({ initial, close, save }: Props) {
         return;
       }
       if (initial) setEditing(false);
-    } catch {
-      setError("Không đọc được ảnh. Hãy chọn ảnh khác.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Không đọc được ảnh. Hãy chọn ảnh khác.");
     } finally {
       setBusy(false);
     }
@@ -164,12 +161,18 @@ export function ItemDialog({ initial, close, save }: Props) {
         </label>
         <label>
           Phong cách (tùy chọn)
-          <input name="style" maxLength={80} defaultValue={initial?.style} />
+          <select name="style" defaultValue={initial?.style ?? ""}>
+            <option value="">Chọn phong cách</option>
+            {initial?.style && !styles.includes(initial.style) && (
+              <option value={initial.style}>{initial.style}</option>
+            )}
+            {styles.map((style) => <option key={style} value={style}>{style}</option>)}
+          </select>
         </label>
         {!initial && (
           <>
             <label>
-              Ảnh (tùy chọn, tối đa 1 MB)
+              Ảnh (tùy chọn, tối đa 20 MB)
               <input
                 name="photo"
                 type="file"
@@ -177,7 +180,9 @@ export function ItemDialog({ initial, close, save }: Props) {
               />
             </label>
             <small>
-              Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI.
+              Ảnh lớn được tự động nén xuống tối đa 1 MB trước khi lưu. {online
+                ? "Ảnh chưa được phân tích bằng AI."
+                : "Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI."}
             </small>
           </>
         )}

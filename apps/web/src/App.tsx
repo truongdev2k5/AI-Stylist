@@ -360,6 +360,7 @@ function Workspace({
               )
               .map((i) => ({
                 ...i,
+                  categoryId: i.category,
                 category:
                   catalog.category.find((c) => c.id === i.category)?.base ??
                   i.category,

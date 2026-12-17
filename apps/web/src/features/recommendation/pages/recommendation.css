@@ -82,6 +82,8 @@
   color: inherit;
 }
 .requirement-picker fieldset {
+  max-height: min(65vh, 520px);
+  overflow-y: auto;
   position: absolute;
   z-index: 5;
   top: calc(100% + 6px);
@@ -299,5 +301,53 @@ button.piece:hover,
   }
   nav button {
     flex: 1 0 45%;
+  }
+}
+
+/* Keep the label and both controls on one row when space permits. */
+.refine {
+  grid-template-columns: auto minmax(100px, 145px) minmax(180px, 1fr) auto;
+  grid-template-areas: "label text picker action";
+  gap: 10px;
+}
+.refine > label { margin: 0; white-space: nowrap; }
+.extra-requirement {
+  grid-area: text;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbf8;
+  font: inherit;
+  font-size: 13px;
+}
+.refine .requirement-picker > button {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .refine {
+    grid-template-columns: auto minmax(75px, 1fr) minmax(105px, 1.3fr) auto;
+    gap: 6px;
+  }
+  .refine > label { font-size: 12px; }
+  .refine .requirement-picker > button { padding-inline: 6px; font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .refine {
+    grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
+    grid-template-areas: "label picker" "text action";
+  }
+  .extra-requirement { max-width: 145px; }
+  .refine > button { justify-self: end; }
+  .requirement-picker fieldset {
+    position: absolute;
+    left: auto;
+    right: 0;
+    width: min(300px, calc(100vw - 64px));
+    margin-top: 0;
   }
 }

@@ -7,6 +7,9 @@ import {
   directions,
   keyOf,
   toggleRequirement,
+  parseRequirements,
+  setCategoryExclusion,
+  toggleCatalogRequirement,
 } from "../src/features/recommendation/services/outfits.ts";
 const make = (id, category, extra = {}) => ({
   id,
@@ -28,6 +31,49 @@ const closet = [
   make("E", "Túi"),
   make("F", "Áo khoác"),
 ];
+
+test("Typed exclusions override shoe selection and never include shoes", () => {
+  const parsed = parseRequirements("không giày, không dùng túi");
+  assert.deepEqual(parsed, { keys: ["noShoes", "noBag"], unknown: [] });
+  let req = { shoes: true, dress: true };
+  for (const key of parsed.keys) req = toggleRequirement(req, key);
+  assert.equal(req.shoes, undefined);
+  const result = generate([...closet, make("shoe", "Giày")], "Đi chơi", req);
+  assert.ok(result.looks.length);
+  assert.ok(result.looks.every((look) => look.every((g) => g.category !== "Giày")));
+  assert.deepEqual(parseRequirements("một yêu cầu lạ").unknown, ["một yêu cầu lạ"]);
+});
+
+test("Category exclusions follow the active catalog and preserve distinct category IDs", () => {
+  const categories = [
+    { id: "top", name: "Áo", base: "Áo", active: true },
+    { id: "shirt", name: "Sơ mi", base: "Áo", active: true },
+    { id: "dress", name: "Váy liền", base: "Váy liền", active: true },
+    { id: "bag", name: "Túi", base: "Túi", active: true },
+    { id: "old", name: "Mũ", base: "Túi", active: false },
+  ];
+  const parsed = parseRequirements("không áo và không túi", categories);
+  assert.deepEqual(parsed.excludedCategories, ["top", "shirt", "bag"]);
+  assert.deepEqual(parsed.unknown, []);
+  const req = { excludedCategories: parsed.excludedCategories };
+  const items = [
+    make("top", "Áo", { categoryId: "top" }),
+    make("shirt", "Áo", { categoryId: "shirt" }),
+    make("bottom", "Quần / váy"),
+    make("dress", "Váy liền", { categoryId: "dress" }),
+    make("bag", "Túi", { categoryId: "bag" }),
+  ];
+  const result = generate(items, "Đi chơi", req);
+  assert.ok(result.looks.length);
+  assert.ok(result.looks.every((look) => look.every((g) => !req.excludedCategories.includes(g.categoryId))));
+  const noDress = setCategoryExclusion(req, categories[2], true);
+  assert.ok(generate(items, "Đi chơi", noDress).reason);
+  assert.deepEqual(parseRequirements("không sơ mi", categories).excludedCategories, ["shirt"]);
+  assert.deepEqual(parseRequirements("không mũ", categories).unknown, ["không mũ"]);
+  const withShoes = toggleCatalogRequirement({ excludedCategories: ["shoe"] }, "shoes",
+    [{ id: "shoe", name: "Giày", base: "Giày", active: true }]);
+  assert.deepEqual(withShoes.excludedCategories, []);
+});
 test("Reject unavailable, archived, deleted or blocked garments", () => {
   for (const flags of [
     { status: "Đang giặt" },

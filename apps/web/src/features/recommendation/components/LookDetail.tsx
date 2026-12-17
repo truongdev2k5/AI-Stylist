@@ -8,6 +8,7 @@ import {
   replacements,
   type Outfit,
   type Occasion,
+  type Requirements,
 } from "../services/outfits";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   look: Outfit;
   title: string;
   occasion: Occasion;
+  requirements: Requirements;
   close: () => void;
   update: (next: Outfit) => void;
   choose: () => Promise<boolean>;
@@ -25,6 +27,7 @@ export function LookDetail({
   look,
   title,
   occasion,
+  requirements,
   close,
   update,
   choose,
@@ -46,7 +49,7 @@ export function LookDetail({
       setPending(false);
     }
   }
-  const choices = target ? replacements(items, look, target) : [];
+  const choices = target ? replacements(items, look, target, requirements) : [];
   if (target)
     return (
       <Dialog title="Đổi một món" close={close}>

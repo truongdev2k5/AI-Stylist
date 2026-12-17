@@ -21,6 +21,9 @@ import {
   keyOf,
   occasions,
   requirementOptions,
+  parseRequirements,
+  toggleCatalogRequirement,
+  setCategoryExclusion,
   type Requirements,
   type Occasion,
   type Outfit,
@@ -67,12 +70,16 @@ export function RecommendationPage({
   onFeedback: () => void;
   personalizationAvailable: boolean;
 }) {
-  const choices = useCatalog().occasion.filter((e) => e.active);
+  const catalog = useCatalog();
+  const categories = catalog.category.filter((e) => e.active);
+  const choices = catalog.occasion.filter((e) => e.active);
   const [history, setHistory] = useState(() => [
     ...(choices.length ? [request(items, choices[0], {})] : []),
   ]);
   const current = history[history.length - 1];
   const [requirements, setRequirements] = useState<Requirements>({});
+  const [extraText, setExtraText] = useState("");
+  const [inputError, setInputError] = useState("");
   const [detail, setDetail] = useState<number>();
   const [chosen, setChosen] = useState("");
   const [skipped, setSkipped] = useState(false);
@@ -94,11 +101,29 @@ export function RecommendationPage({
     setChosen("");
   }
   function regenerate() {
+    const { keys, unknown, excludedCategories = [] } = parseRequirements(extraText, categories);
+    if (unknown.length) {
+      setInputError("Chưa nhận diện được: " + unknown.join(", ") + ". Hãy chọn trong menu.");
+      return;
+    }
+    if (keys.includes("personal") && !personalizationAvailable) {
+      setInputError("Bật cá nhân hóa trong Hồ sơ trước khi dùng yêu cầu này.");
+      return;
+    }
+    let nextRequirements = { ...requirements };
+    for (const key of keys)
+      if (!nextRequirements[key]) nextRequirements = toggleCatalogRequirement(nextRequirements, key, categories);
+    for (const id of excludedCategories) {
+      const category = categories.find((c) => c.id === id);
+      if (category) nextRequirements = setCategoryExclusion(nextRequirements, category, true);
+    }
+    setInputError("");
+    setExtraText("");
     const next = request(
       items,
       current.occasion,
-      requirements,
-      JSON.stringify(requirements) === JSON.stringify(current.requirements) ? current.round + 1 : 0,
+      nextRequirements,
+      JSON.stringify(nextRequirements) === JSON.stringify(current.requirements) ? current.round + 1 : 0,
     );
     show(next);
   }
@@ -150,14 +175,18 @@ export function RecommendationPage({
           })}
         </div>
         <div className="refine">
-          <span>Yêu cầu thêm</span>
+          <label htmlFor="extra-requirement">Yêu cầu thêm</label>
+          <input id="extra-requirement" className="extra-requirement" value={extraText}
+            onChange={(e) => { setExtraText(e.target.value); setInputError(""); }} placeholder="VD: không giày" />
           <RequirementPicker value={requirements} apply={setRequirements}
+            categories={categories}
             personalizationAvailable={personalizationAvailable} />
           <button className="primary" onClick={regenerate}>
             <Sparkles />
             Gợi ý lại
           </button>
         </div>
+        {inputError && <p role="alert">{inputError}</p>}
       </section>
       <header className="result-heading">
         <div>
@@ -165,8 +194,10 @@ export function RecommendationPage({
             {current.looks.length} bộ phối · {current.occasion.name}
           </h2>
           <small>
-            {requirementOptions.filter(([key]) => current.requirements[key])
-              .map(([, label]) => label).join(" · ") || "Từ những món có sẵn trong tủ của bạn"}
+            {[...requirementOptions.filter(([key]) => current.requirements[key]).map(([, label]) => label),
+              ...categories.filter((c) => current.requirements.excludedCategories?.includes(c.id))
+                .map((c) => "Không dùng " + c.name.toLocaleLowerCase("vi")),
+            ].join(" · ") || "Từ những món có sẵn trong tủ của bạn"}
           </small>
         </div>
         {history.length > 1 && (
@@ -212,6 +243,7 @@ export function RecommendationPage({
         <LookDetail
           items={items}
           look={current.looks[detail]}
+          requirements={current.requirements}
           occasion={current.occasion.base as Occasion}
           title={current.occasion.name}
           close={close}

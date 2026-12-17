@@ -6,12 +6,14 @@ import {
   Layers,
   LogOut,
   ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 import { Dialog } from "../../web/src/shared/components/Dialog";
 import { UsersPage } from "./features/users/pages/UsersPage";
 import { CatalogPage } from "./features/catalog/pages/CatalogPage";
+import { AuditPage } from "./features/audit/AuditPage";
 export function AdminApp({ logout }: { logout: () => void }) {
-  const [catalog, setCatalog] = React.useState(false);
+  const [page, setPage] = React.useState<"users" | "catalog" | "audit">("users");
   const [leaving, setLeaving] = React.useState(false);
   return (
     <div className="shell management">
@@ -23,13 +25,16 @@ export function AdminApp({ logout }: { logout: () => void }) {
           AI Stylist
         </div>
         <nav aria-label="Quản trị">
-          <button aria-pressed={!catalog} onClick={() => setCatalog(false)}>
+          <button aria-pressed={page === "users"} onClick={() => setPage("users")}>
             <UsersRound />
             Tài khoản
           </button>
-          <button aria-pressed={catalog} onClick={() => setCatalog(true)}>
+          <button aria-pressed={page === "catalog"} onClick={() => setPage("catalog")}>
             <Layers />
             Danh mục phối đồ
+          </button>
+          <button aria-pressed={page === "audit"} onClick={() => setPage("audit")}>
+            <ClipboardList /> Nhật ký quản trị
           </button>
         </nav>
         <button className="reset" onClick={() => setLeaving(true)}>
@@ -45,7 +50,7 @@ export function AdminApp({ logout }: { logout: () => void }) {
           </div>
         </div>
       </aside>
-      {catalog ? <CatalogPage /> : <UsersPage />}
+      {page === "catalog" ? <CatalogPage /> : page === "audit" ? <AuditPage /> : <UsersPage />}
       {leaving && (
         <Dialog title="Xác nhận đăng xuất" close={() => setLeaving(false)}>
           <p>Bạn có chắc chắn muốn đăng xuất khỏi AI Stylist không?</p>

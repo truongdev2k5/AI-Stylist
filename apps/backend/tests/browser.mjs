@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import sharp from "sharp";
+import { randomBytes } from "node:crypto";
 import { fixture } from "./fixture.mjs";
 import { categories } from "../../web/src/features/wardrobe/types/garment.ts";
 const origin = "http://127.0.0.1:32491";
@@ -70,6 +71,14 @@ try {
   await fill("name", "Váy thử");
   await fill("color", "Đen");
   await p.locator("select[name=category]").selectOption({ label: "Váy liền" });
+  await p.locator("select[name=style]").selectOption({ label: "Thanh lịch" });
+  const largePhoto = await sharp(randomBytes(1400 * 1400 * 3), {
+    raw: { width: 1400, height: 1400, channels: 3 },
+  }).png().toBuffer();
+  assert.ok(largePhoto.length > 1024 * 1024);
+  await p.locator("input[name=photo]").setInputFiles({
+    name: "large.png", mimeType: "image/png", buffer: largePhoto,
+  });
   await click("Lưu món đồ");
   await p.getByText("Váy thử", { exact: true }).click();
   await click("Sửa");
@@ -98,8 +107,11 @@ try {
   const picker = p.locator(".requirement-picker");
   assert.equal(await picker.locator("legend").count(), 0);
   const pickerWidth = (await picker.boundingBox()).width;
-  const briefWidth = (await p.locator(".brief").boundingBox()).width;
-  assert.ok(pickerWidth > briefWidth * 0.9);
+  const textBox = await p.locator(".extra-requirement").boundingBox();
+  const labelBox = await p.locator(".refine > label").boundingBox();
+  const pickerBox = await picker.boundingBox();
+  assert.ok(pickerWidth > textBox.width);
+  assert.ok(Math.abs(labelBox.y + labelBox.height / 2 - pickerBox.y - pickerBox.height / 2) < 3);
   await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).check();
   await p.getByRole("checkbox", { name: "Không dùng giày", exact: true }).check();
   assert.equal(await p.getByRole("checkbox", { name: "Thêm giày", exact: true }).isChecked(), false);
@@ -110,6 +122,11 @@ try {
   await click("Đặt lại");
   await click("Áp dụng");
   await click("Gợi ý lại");
+  await p.locator("#extra-requirement").fill("không giày");
+  await click("Gợi ý lại");
+  await click("Đã chọn 1 yêu cầu");
+  assert.equal(await p.getByRole("checkbox", { name: "Không dùng giày", exact: true }).isChecked(), true);
+  await click("Áp dụng");
   await p.locator("button.look").first().click();
   await p.route("**/api/events", async (route) => {
     if (route.request().method() === "POST")

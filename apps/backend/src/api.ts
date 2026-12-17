@@ -20,7 +20,7 @@ import {
 import { items, garment, save, checkLibraryDuplicate } from "./modules/wardrobe/items.ts";
 import { fileLibrary, type LibraryPort } from "./modules/wardrobe/library.ts";
 import { catalog, saveCatalog } from "./modules/catalog/catalog.ts";
-import { users, status } from "./modules/identity/admin.ts";
+import { users, status, auditLog } from "./modules/identity/admin.ts";
 import { profile, updateProfile } from "./modules/identity/profile.ts";
 import { history, record } from "./modules/feedback/events.ts";
 export function createApi(
@@ -106,6 +106,14 @@ export function createApi(
     ),
   );
   app.get("/users", async (c) => c.json(await run(c, users, "admin")));
+  app.get("/audit", async (c) => {
+    const filters = z.object({
+      page: z.coerce.number().int().min(0).max(100000).default(0),
+      action: z.enum(["create", "update", "deactivate", "lock", "unlock"]).optional(),
+      entity: z.enum(["accounts", "garment_types", "occasions"]).optional(),
+    }).parse(c.req.query());
+    return c.json(await run(c, (q) => auditLog(q, filters.page, filters.action, filters.entity), "admin"));
+  });
   app.post("/users", async (c) =>
     c.json(await run(c, async (q) => status(q, await c.req.json()), "admin")),
   );

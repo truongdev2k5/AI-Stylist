@@ -18,6 +18,7 @@ export type Garment = {
   color: string;
   style: string;
   category: string;
+  categoryId?: string;
   status: (typeof states)[number];
   version?: number;
   image?: string;
