@@ -81,6 +81,7 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
     (i) => !categories.includes(category) || category === i.category,
   );
   const close = () => setPanel(null);
+  const addFromLibrary = (item: Garment) => commit([item, ...items]);
 
   return (
     <>
@@ -193,7 +194,7 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
           </button>
         </div>
       )}
-      {panel === "library" && <LibraryDialog close={close} add={save} />}
+      {panel === "library" && <LibraryDialog close={close} add={addFromLibrary} items={items} />}
       {panel && panel !== "library" && (
         <ItemDialog
           initial={

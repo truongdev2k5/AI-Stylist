@@ -33,13 +33,16 @@ test("library samples become private wardrobe items", async () => {
     const items = await saved.json();
     assert.equal(items.length, 1);
     assert.equal(items[0].fromLibrary, true);
+    assert.equal(items[0].sourceLibraryId, sample.id);
     const reloaded = await (await request("items", null, cookie)).json();
     assert.equal(reloaded[0].fromLibrary, true);
+    assert.equal(reloaded[0].sourceLibraryId, sample.id);
     const { image: originalImage, ...edit } = items[0];
     const edited = await request("items", { ...edit, name: "Updated sample" }, cookie);
     assert.equal(edited.status, 200);
     const [updated] = await edited.json();
     assert.equal(updated.fromLibrary, true);
+    assert.equal(updated.sourceLibraryId, sample.id);
     assert.equal(updated.image, originalImage);
     assert.equal((await request("items", {
       ...updated, image: "data:image/webp;base64," + image.toString("base64"),

@@ -27,6 +27,7 @@ export type Garment = {
   deletedAt?: string;
   blocked?: boolean;
   libraryId?: string;
+  sourceLibraryId?: string;
   fromLibrary?: boolean;
 };
 export type View = "Tủ đồ" | "Yêu thích" | "Kho lưu trữ";

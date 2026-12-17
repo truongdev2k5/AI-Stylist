@@ -34,6 +34,7 @@ export async function items(q: Query, owner: string) {
       favorite: r.attributes.favorite === true,
       archived: !!r.archived_at,
       fromLibrary: typeof r.attributes.libraryId === "string",
+      sourceLibraryId: typeof r.attributes.libraryId === "string" ? r.attributes.libraryId : undefined,
       status: r.available
         ? states[0]
         : states.slice(1).includes(state)

@@ -4,9 +4,15 @@ import { Hono } from "hono";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { fixture } from "./fixture.mjs";
+import { categories } from "../../web/src/features/wardrobe/types/garment.ts";
 const origin = "http://127.0.0.1:32491";
-const { api, pg } = await fixture(origin);
+const photo = await sharp({ create: { width: 4, height: 4, channels: 3, background: "white" } }).webp().toBuffer();
+const samples = ["Áo mẫu một", "Áo mẫu hai"].map((name, index) => ({
+  id: "sample-" + index, base: categories[0], name, color: "Kem", style: "", gender: "female",
+}));
+const { api, pg } = await fixture(origin, { list: async () => samples, photo: async () => photo });
 const app = new Hono().route("/", api);
 app.use(
   "/*",
@@ -42,6 +48,23 @@ try {
   await fill("email", "linh@example.test");
   await fill("password", "example-password");
   await click("Đăng nhập");
+  await click("Chọn từ thư viện");
+  const library = p.getByRole("dialog", { name: "Chọn từ thư viện" });
+  const first = library.locator("article").filter({ hasText: samples[0].name });
+  const second = library.locator("article").filter({ hasText: samples[1].name });
+  await first.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await first.getByRole("button", { name: "Đã thêm" }).waitFor();
+  assert.equal(await first.getByRole("button", { name: "Đã thêm" }).isDisabled(), true);
+  assert.equal(await library.isVisible(), true);
+  await second.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await second.getByRole("button", { name: "Đã thêm" }).waitFor();
+  await library.getByRole("button", { name: "Đóng" }).click();
+  await p.reload();
+  await click("Chọn từ thư viện");
+  await p.getByRole("dialog", { name: "Chọn từ thư viện" })
+    .getByRole("button", { name: "Đã thêm" }).first().waitFor();
+  await p.getByRole("dialog", { name: "Chọn từ thư viện" })
+    .getByRole("button", { name: "Đóng" }).click();
   await click("Thêm món đồ");
   await fill("name", "Váy thử");
   await fill("color", "Đen");

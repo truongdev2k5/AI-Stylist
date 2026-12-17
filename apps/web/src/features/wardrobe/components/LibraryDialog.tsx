@@ -8,9 +8,10 @@ type Gender = "male" | "female" | "unspecified";
 type Sample = { id: string; category: string; name: string; color: string; style: string; image: string; gender: Gender };
 const genderLabels: Record<Gender, string> = { male: "Đồ nam", female: "Đồ nữ", unspecified: "Chưa phân loại" };
 
-export function LibraryDialog({ close, add }: {
+export function LibraryDialog({ close, add, items }: {
   close: () => void;
   add: (item: Garment) => Promise<boolean>;
+  items: Garment[];
 }) {
   const { category } = useCatalog();
   const [samples, setSamples] = useState<Sample[]>([]);
@@ -21,6 +22,10 @@ export function LibraryDialog({ close, add }: {
   const [gender, setGender] = useState("");
   const [limit, setLimit] = useState(24);
   const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState<Set<string>>(() => new Set());
+  const isAdded = (id: string) => added.has(id) || items.some((item) =>
+    !item.deletedAt && (item.sourceLibraryId === id || item.libraryId === id)
+  );
   useEffect(() => {
     let active = true;
     if (!online) { setLoading(false); return; }
@@ -32,12 +37,14 @@ export function LibraryDialog({ close, add }: {
   const filtered = samples.filter((s) => (!group || s.category === group) && (!gender || s.gender === gender) &&
     normalize([s.name, s.color, s.style, label(category, s.category)].join(" ")).includes(normalize(query)));
   async function choose(s: Sample) {
-    if (busy) return;
+    if (busy || isAdded(s.id)) return;
+    setError("");
     setBusy(true);
     try {
       const ok = await add({ id: crypto.randomUUID(), libraryId: s.id, category: s.category,
         name: s.name, color: s.color, style: s.style, status: states[0] });
-      if (!ok) setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
+      if (ok) setAdded((previous) => new Set(previous).add(s.id));
+      else setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
     } finally { setBusy(false); }
   }
   return <Dialog title="Chọn từ thư viện" close={close} className="library-modal">
@@ -62,7 +69,9 @@ export function LibraryDialog({ close, add }: {
         {filtered.slice(0, limit).map((s) => <article key={s.id}>
           <img src={s.image} alt={s.name} loading="lazy" />
           <strong>{s.name}</strong><small>{label(category, s.category)} · {s.color} · {genderLabels[s.gender]}</small>
-          <button disabled={busy} onClick={() => void choose(s)}>Thêm vào tủ</button>
+          <button disabled={busy || isAdded(s.id)} onClick={() => void choose(s)}>
+            {isAdded(s.id) ? "Đã thêm" : "Thêm vào tủ"}
+          </button>
         </article>)}
       </div>
       {filtered.length > limit && <button onClick={() => setLimit(limit + 24)}>Xem thêm</button>}
