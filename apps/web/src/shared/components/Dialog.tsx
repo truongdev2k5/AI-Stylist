@@ -4,10 +4,12 @@ import { X } from "lucide-react";
 export function Dialog({
   title,
   close,
+  className,
   children,
 }: {
   title: string;
   close: () => void;
+  className?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -17,7 +19,7 @@ export function Dialog({
     return () => dialog.close();
   }, []);
   return (
-    <dialog aria-labelledby="dialog-title" ref={ref} onCancel={close}>
+    <dialog className={className} aria-labelledby="dialog-title" ref={ref} onCancel={close}>
       <header>
         <h2 id="dialog-title">{title}</h2>
         <button aria-label="Đóng" onClick={close}>

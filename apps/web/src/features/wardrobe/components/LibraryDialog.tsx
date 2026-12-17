@@ -40,7 +40,7 @@ export function LibraryDialog({ close, add }: {
       if (!ok) setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
     } finally { setBusy(false); }
   }
-  return <Dialog title="Chọn từ thư viện" close={close}>
+  return <Dialog title="Chọn từ thư viện" close={close} className="library-modal">
     <div className="library-dialog">
       <p>Chọn một mẫu để thêm bản riêng vào tủ đồ của bạn.</p>
       <div className="library-filters">

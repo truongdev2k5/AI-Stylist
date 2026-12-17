@@ -33,6 +33,20 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
   const [state, setState] = useState("");
   const [category, setCategory] = useState("Tất cả");
   const [panel, setPanel] = useState<"add" | "library" | Garment | null>(null);
+  const [favoritePending, setFavoritePending] = useState(false);
+  async function toggleFavorite(item: Garment) {
+    if (favoritePending) return;
+    setFavoritePending(true);
+    try {
+      const favorite = !item.favorite;
+      const saved = await commit(
+        items.map((i) => (i.id === item.id ? { ...i, favorite } : i)),
+      );
+      if (saved && favorite) navigate("Yêu thích");
+    } finally {
+      setFavoritePending(false);
+    }
+  }
   async function save(item: Garment) {
     const previous = items.find((i) => i.id === item.id);
     const isNew = !previous;
@@ -134,7 +148,7 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
       <span className="sr" role="status">
         {shown.length} món đồ
       </span>
-      <section className="grid" aria-label="Danh sách trang phục">
+      <section className="grid wardrobe-grid" aria-label="Danh sách trang phục">
         {shown.map((i) => (
           <article key={i.id}>
             <button className="card" onClick={() => setPanel(i)}>
@@ -146,12 +160,14 @@ export function WardrobePage({ items, view, navigate, commit }: Props) {
                   {i.status}
                 </small>
               </span>
+              {i.fromLibrary && <span className="source-badge">Từ thư viện</span>}
             </button>
             <button
               className="favorite"
               aria-label={"Yêu thích " + i.name}
               aria-pressed={!!i.favorite}
-              onClick={() => save({ ...i, favorite: !i.favorite })}
+              disabled={favoritePending}
+              onClick={() => void toggleFavorite(i)}
             >
               <Heart />
             </button>

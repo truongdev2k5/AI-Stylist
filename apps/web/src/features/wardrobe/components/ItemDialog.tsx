@@ -30,13 +30,14 @@ export function ItemDialog({ initial, close, save }: Props) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const field = (key: string) => String(data.get(key) ?? "").trim();
-    const photo = data.get("photo") as File;
+    const photo = data.get("photo");
     if (!field("name") || !field("color"))
       return setError("Hãy nhập tên và màu của món đồ.");
     if (
-      photo.size > 1024 * 1024 ||
-      (photo.size &&
-        !["image/jpeg", "image/png", "image/webp"].includes(photo.type))
+      photo instanceof File &&
+      (photo.size > 1024 * 1024 ||
+        (photo.size &&
+          !["image/jpeg", "image/png", "image/webp"].includes(photo.type)))
     ) {
       return setError("Chọn ảnh JPG, PNG hoặc WebP không quá 1 MB.");
     }
@@ -51,7 +52,10 @@ export function ItemDialog({ initial, close, save }: Props) {
           style: field("style"),
           status: field("status") as Garment["status"],
           category: field("category") as Garment["category"],
-          image: photo.size ? await readPhoto(photo) : initial?.image,
+          image:
+            photo instanceof File && photo.size
+              ? await readPhoto(photo)
+              : initial?.image,
         }))
       ) {
         setError("Chưa lưu được. Kiểm tra dữ liệu và thử lại.");
@@ -94,6 +98,7 @@ export function ItemDialog({ initial, close, save }: Props) {
           {initial.status}
         </p>
         <p>{initial.style}</p>
+        {initial.fromLibrary && <p className="source-badge">Từ thư viện</p>}
         <button className="remove-item" onClick={() => setDeleting(true)}>
           Xóa khỏi tủ
         </button>
@@ -160,17 +165,21 @@ export function ItemDialog({ initial, close, save }: Props) {
           Phong cách (tùy chọn)
           <input name="style" maxLength={80} defaultValue={initial?.style} />
         </label>
-        <label>
-          Ảnh (tùy chọn, tối đa 1 MB)
-          <input
-            name="photo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-        </label>
-        <small>
-          Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI.
-        </small>
+        {!initial && (
+          <>
+            <label>
+              Ảnh (tùy chọn, tối đa 1 MB)
+              <input
+                name="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+              />
+            </label>
+            <small>
+              Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI.
+            </small>
+          </>
+        )}
         {error && <p role="alert">{error}</p>}
         <footer>
           <button type="button" onClick={close}>

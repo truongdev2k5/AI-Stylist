@@ -32,6 +32,7 @@ export async function items(q: Query, owner: string) {
       style: r.attributes.style ?? "",
       favorite: r.attributes.favorite === true,
       archived: !!r.archived_at,
+      fromLibrary: typeof r.attributes.libraryId === "string",
       status: r.available
         ? states[0]
         : states.slice(1).includes(state)
@@ -51,6 +52,7 @@ export async function save(
     style: g.style,
     wearState: g.status,
     favorite: g.favorite === true,
+    ...(g.libraryId ? { libraryId: g.libraryId } : {}),
   });
   const params = [
     owner,
