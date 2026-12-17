@@ -18,7 +18,8 @@ export const garment = z.object({
 export async function items(q: Query, owner: string) {
   const data = await q(
     `SELECT g.*, (SELECT image_id FROM garment_images i WHERE i.garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC LIMIT 1) photo
- FROM garments g WHERE g.account_id=$1 AND g.deleted_at IS NULL ORDER BY g.updated_at DESC`,
+ FROM garments g WHERE g.account_id=$1 AND g.deleted_at IS NULL
+ ORDER BY g.created_at DESC, g.garment_id DESC`,
     [owner],
   );
   return data.map((r) => {

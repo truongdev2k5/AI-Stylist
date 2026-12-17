@@ -21,6 +21,9 @@ try {
     WHERE c.table_schema = 'ai_stylist' AND t.table_type = 'BASE TABLE'
   `)
   assert.deepEqual(result.rows[0], { tables: 20, columns: 130, foreign_keys: 23 }, 'Kiểm tra lại các thay đổi so với thiết kế V3')
+  const orderMigration = await readSQL('migrations/002-wardrobe-order.sql')
+  await db.exec(orderMigration)
+  await db.exec(orderMigration)
   console.log('V3 • 20 bảng, 130 cột, 23 khóa ngoại.')
   const tests = await readSQL('tests/AI-Stylist-Kiem-thu.sql')
   for (let i = 1; i <= 2; i++) {

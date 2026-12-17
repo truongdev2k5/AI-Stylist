@@ -17,6 +17,11 @@ try {
         } finally { Pop-Location }
         if ($LASTEXITCODE -ne 0) { throw 'Schema initialization failed.' }
     } elseif ($state -ne 'existing') { throw 'Database contains other tables. Check before proceeding.' }
+    Push-Location -LiteralPath (Join-Path $PSScriptRoot '../../database/migrations')
+    try {
+        & $psql @arguments -f '002-wardrobe-order.sql'
+        if ($LASTEXITCODE -ne 0) { throw 'Wardrobe order migration failed.' }
+    } finally { Pop-Location }
     $url = 'postgresql://postgres:' + [uri]::EscapeDataString($env:PGPASSWORD) + '@127.0.0.1:5432/ai_stylist'
     Push-Location $PSScriptRoot
     try {
@@ -24,7 +29,7 @@ try {
         try {
             $env:DATABASE_URL = $url
             @'
-import {connect} from './src/infrastructure/database/postgres.ts';const {db,close}=connect(process.env.DATABASE_URL);try{const [r]=await db.tx(q=>q("SELECT count(distinct c.table_name)::int tables,count(*)::int cols,(select count(*)::int from pg_constraint where contype='f' and connamespace='ai_stylist'::regnamespace) fks FROM information_schema.columns c JOIN information_schema.tables t USING(table_schema,table_name) WHERE c.table_schema='ai_stylist' AND t.table_type='BASE TABLE'"));if(r.tables!==20||r.cols!==130||r.fks!==23)throw Error('Unexpected schema');console.log('PASS ai_stylist: 20 tables, 130 columns, 23 foreign keys')}finally{await close()}
+import {connect} from './src/infrastructure/database/postgres.ts';const {db,close}=connect(process.env.DATABASE_URL);try{const [r]=await db.tx(q=>q("SELECT count(distinct c.table_name)::int tables,count(*)::int cols,(select count(*)::int from pg_constraint where contype='f' and connamespace='ai_stylist'::regnamespace) fks FROM information_schema.columns c JOIN information_schema.tables t USING(table_schema,table_name) WHERE c.table_schema='ai_stylist' AND t.table_type='BASE TABLE'"));if(r.tables!==20||r.cols!==131||r.fks!==23)throw Error('Unexpected schema');console.log('PASS ai_stylist: 20 tables, 131 columns, 23 foreign keys')}finally{await close()}
 '@ | node --input-type=module
             if ($LASTEXITCODE -ne 0) { throw 'Backend connection check failed.' }
         } finally { $env:DATABASE_URL = $oldUrl }

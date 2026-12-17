@@ -13,6 +13,7 @@ export const schema = await readFile(
 export async function fixture(origin, library) {
   const pg = new PGlite();
   await pg.exec(schema);
+  await pg.exec(await readFile(new URL("../../../database/migrations/002-wardrobe-order.sql", import.meta.url), "utf8"));
   const db = {
     tx: (fn) =>
       pg.transaction(async (t) => {

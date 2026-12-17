@@ -47,6 +47,7 @@ try {
  FROM information_schema.columns c JOIN information_schema.tables t USING (table_schema,table_name)
  WHERE c.table_schema='ai_stylist' AND t.table_type='BASE TABLE'`;
   assert.deepEqual({ ...counts }, { tables: 20, columns: 130, fks: 23 });
+  await sql.unsafe(await read("migrations/002-wardrobe-order.sql")).simple();
   if (!init) {
     const tests = await read("tests/AI-Stylist-Kiem-thu.sql");
     for (let i = 0; i < 2; i++) {
