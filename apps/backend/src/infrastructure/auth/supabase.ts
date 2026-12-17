@@ -35,6 +35,11 @@ export function supabase(
       signal: AbortSignal.timeout(10000),
     });
     if (res.status === 429) fail(429, "Vui lòng chờ trước khi thử lại.");
+    if (!res.ok && path === "/token?grant_type=password") {
+      const detail = await res.json().catch(() => null);
+      if (detail?.code === "email_not_confirmed" || detail?.error_code === "email_not_confirmed")
+        fail(400, "Email chưa được xác nhận. Hãy kiểm tra thư xác nhận trong Gmail.");
+    }
     if (!res.ok)
       fail(
         res.status >= 500 ? 503 : 400,
