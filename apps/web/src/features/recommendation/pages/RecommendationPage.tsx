@@ -1,0 +1,263 @@
+import { useCatalog, type Entry } from "../../../shared/catalog";
+import { decision, type Action } from "../../feedback/services/feedback";
+import { useState } from "react";
+import {
+  BriefcaseBusiness,
+  Coffee,
+  Heart,
+  PartyPopper,
+  Sparkles,
+  Undo2,
+  Check,
+  Shirt,
+} from "lucide-react";
+import type { Garment } from "../../wardrobe/types/garment";
+import { LookCard } from "../components/LookCard";
+import { LookDetail } from "../components/LookDetail";
+import {
+  directions,
+  eligible,
+  generate,
+  keyOf,
+  occasions,
+  type Direction,
+  type Occasion,
+  type Outfit,
+} from "../services/outfits";
+import "./recommendation.css";
+
+const icons = [BriefcaseBusiness, Coffee, Heart, PartyPopper];
+type Result = {
+  occasion: Entry;
+  direction: Direction;
+  round: number;
+  looks: Outfit[];
+  reason: string;
+};
+function request(
+  items: Garment[],
+  occasion: Entry,
+  direction: Direction,
+  round = 0,
+): Result {
+  return {
+    occasion,
+    direction,
+    round,
+    ...generate(
+      items,
+      occasion.base as Occasion,
+      direction,
+      round,
+      occasion.id,
+    ),
+  };
+}
+export function RecommendationPage({
+  items,
+  onBack,
+  dispatch,
+  onFeedback,
+}: {
+  items: Garment[];
+  onBack: () => void;
+  dispatch: (a: Action) => Promise<boolean>;
+  onFeedback: () => void;
+}) {
+  const choices = useCatalog().occasion.filter((e) => e.active);
+  const [history, setHistory] = useState(() => [
+    ...(choices.length ? [request(items, choices[0], "Tự do")] : []),
+  ]);
+  const current = history[history.length - 1];
+  const [direction, setDirection] = useState<Direction>("Tự do");
+  const [detail, setDetail] = useState<number>();
+  const [chosen, setChosen] = useState("");
+  const [skipped, setSkipped] = useState(false);
+  if (!current)
+    return (
+      <section>
+        <h1>Gợi ý hôm nay</h1>
+        <p>Chưa có hoàn cảnh phối đồ đang dùng.</p>
+        <button className="primary" onClick={onBack}>
+          Về tủ đồ
+        </button>
+      </section>
+    );
+  const close = () => setDetail(undefined);
+  function show(next: Result) {
+    setSkipped(false);
+    setHistory((prev) => [...prev.slice(-9), next]);
+    setDirection(next.direction);
+    setChosen("");
+  }
+  function regenerate() {
+    const next = request(
+      items,
+      current.occasion,
+      direction,
+      direction === current.direction ? current.round + 1 : 0,
+    );
+    show(next);
+  }
+  function swap(next: Outfit) {
+    const updated = current.looks.map((look, i) =>
+      i === detail ? next : look,
+    );
+    const distinct = updated.filter(
+      (look, i) => i === detail || keyOf(look) !== keyOf(next),
+    );
+    setDetail(distinct.indexOf(next));
+    show({ ...current, looks: distinct });
+  }
+  function undo() {
+    setSkipped(false);
+    setHistory(history.slice(0, -1));
+    setDirection(history[history.length - 2].direction);
+    setChosen("");
+  }
+  const available = items.filter(eligible).length;
+  return (
+    <div className="suggestions">
+      <header className="heading">
+        <h1>Gợi ý hôm nay</h1>
+        <button className="available" onClick={onBack}>
+          <Shirt />
+          {available} món sẵn sàng
+        </button>
+      </header>
+      <section className="brief" aria-label="Hoàn cảnh và yêu cầu">
+        <h2>Hôm nay bạn đi đâu?</h2>
+        <div className="options">
+          {choices.map((occasion) => {
+            const Icon =
+              icons[occasions.indexOf(occasion.base as Occasion)] ?? Sparkles;
+            return (
+              <button
+                key={occasion.id}
+                aria-pressed={current.occasion === occasion}
+                onClick={() => {
+                  if (occasion !== current.occasion)
+                    show(request(items, occasion, direction));
+                }}
+              >
+                <Icon />
+                {occasion.name}
+              </button>
+            );
+          })}
+        </div>
+        <div className="refine">
+          <label htmlFor="direction">Yêu cầu thêm</label>
+          <select
+            id="direction"
+            value={direction}
+            onChange={(e) => setDirection(e.target.value as Direction)}
+          >
+            {directions.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+          <button className="primary" onClick={regenerate}>
+            <Sparkles />
+            Gợi ý lại
+          </button>
+        </div>
+      </section>
+      <header className="result-heading">
+        <div>
+          <h2>
+            {current.looks.length} bộ phối · {current.occasion.name}
+          </h2>
+          <small>
+            {current.direction === "Tự do"
+              ? "Từ những món có sẵn trong tủ của bạn"
+              : current.direction}
+          </small>
+        </div>
+        {history.length > 1 && (
+          <button onClick={undo}>
+            <Undo2 />
+            Kết quả trước
+          </button>
+        )}
+      </header>
+      {skipped && (
+        <p role="status" className="selection">
+          Đã bỏ qua bộ phối.<button onClick={onFeedback}>Xem lịch sử</button>
+        </p>
+      )}
+      {chosen && (
+        <p className="selection" role="status">
+          <Check />
+          Đã chọn bộ {current.looks.findIndex((l) => keyOf(l) === chosen) + 1}.
+          Chưa ghi nhận đã mặc.{" "}
+          <button onClick={onFeedback}>Xem lịch sử</button>
+        </p>
+      )}
+      {current.reason ? (
+        <div className="empty">
+          <Shirt />
+          <p>{current.reason}</p>
+          <button onClick={onBack}>Về tủ đồ</button>
+        </div>
+      ) : (
+        <div className="outfits">
+          {current.looks.map((look, index) => (
+            <LookCard
+              key={index}
+              index={index}
+              look={look}
+              chosen={chosen === keyOf(look)}
+              open={() => setDetail(index)}
+            />
+          ))}
+        </div>
+      )}
+      {detail !== undefined && (
+        <LookDetail
+          items={items}
+          look={current.looks[detail]}
+          occasion={current.occasion.base as Occasion}
+          title={current.occasion.name}
+          close={close}
+          update={swap}
+          skip={async () => {
+            if (
+              !(await dispatch(
+                decision(current.looks[detail], current.occasion.id, "skipped"),
+              ))
+            )
+              return;
+            const looks = current.looks.filter((_, i) => i !== detail);
+            show({
+              ...current,
+              looks,
+              reason: looks.length
+                ? ""
+                : "Bạn đã bỏ qua các bộ này. Nhấn Gợi ý lại để xem phương án khác.",
+            });
+            setSkipped(true);
+            close();
+          }}
+          choose={async () => {
+            setSkipped(false);
+            if (chosen !== keyOf(current.looks[detail]))
+              if (
+                !(await dispatch(
+                  decision(
+                    current.looks[detail],
+                    current.occasion.id,
+                    "chosen",
+                  ),
+                ))
+              )
+                return;
+
+            setChosen(keyOf(current.looks[detail]));
+            close();
+          }}
+        />
+      )}
+    </div>
+  );
+}

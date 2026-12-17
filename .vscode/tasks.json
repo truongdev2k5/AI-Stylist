@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AI Stylist • Kiểm tra cấu trúc",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/check-structure.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "AI Stylist • Kiểm thử SQL bằng PGlite",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/test-db.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

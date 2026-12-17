@@ -1,0 +1,770 @@
+[
+  {
+    "id": "ao-001",
+    "base": "Áo",
+    "name": "Sơ mi sọc",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-002",
+    "base": "Áo",
+    "name": "Blouse tay phồng",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-003",
+    "base": "Áo",
+    "name": "Cardigan cài nút",
+    "color": "Be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-004",
+    "base": "Áo",
+    "name": "Áo len cổ lọ",
+    "color": "Kem",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-005",
+    "base": "Áo",
+    "name": "Polo viền cổ",
+    "color": "Xanh navy",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-006",
+    "base": "Áo",
+    "name": "Blouse hoa cổ vuông",
+    "color": "Hồng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-007",
+    "base": "Áo",
+    "name": "Sơ mi tay ngắn",
+    "color": "Be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-008",
+    "base": "Áo",
+    "name": "Blouse cổ trụ",
+    "color": "Xanh ô liu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-ao-009",
+    "base": "Áo",
+    "name": "Blouse trễ vai",
+    "color": "Trắng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-ao-010",
+    "base": "Áo",
+    "name": "Áo sát nách cổ cao",
+    "color": "Đỏ đô",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-011",
+    "base": "Áo",
+    "name": "Áo len đan vặn thừng",
+    "color": "Xám",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-012",
+    "base": "Áo",
+    "name": "Blouse cổ ren",
+    "color": "Trắng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-ao-013",
+    "base": "Áo",
+    "name": "Áo quấn thắt eo",
+    "color": "Hồng bụi",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-014",
+    "base": "Áo",
+    "name": "Áo thun sọc ngang",
+    "color": "Trắng đen",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-015",
+    "base": "Áo",
+    "name": "Sơ mi tay ngắn",
+    "color": "Xanh lá nhạt",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-016",
+    "base": "Áo",
+    "name": "Blouse ren tay ngắn",
+    "color": "Trắng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-ao-017",
+    "base": "Áo",
+    "name": "Áo hai dây cổ đổ",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-018",
+    "base": "Áo",
+    "name": "Áo thun cổ tròn",
+    "color": "Cam đất",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-019",
+    "base": "Áo",
+    "name": "Sơ mi denim",
+    "color": "Xanh denim",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-020",
+    "base": "Áo",
+    "name": "Áo thun cổ tròn",
+    "color": "Đen",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "quan-vay-001",
+    "base": "Quần / váy",
+    "name": "Quần jeans ống thẳng",
+    "color": "Xanh denim",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "quan-vay-002",
+    "base": "Quần / váy",
+    "name": "Quần ống rộng rút dây",
+    "color": "Be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "quan-vay-003",
+    "base": "Quần / váy",
+    "name": "Quần tây ống thẳng",
+    "color": "Kem",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "quan-vay-004",
+    "base": "Quần / váy",
+    "name": "Quần cargo",
+    "color": "Xanh rêu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-quan-vay-005",
+    "base": "Quần / váy",
+    "name": "Chân váy xếp ly",
+    "color": "Hồng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-quan-vay-006",
+    "base": "Quần / váy",
+    "name": "Chân váy denim ngắn",
+    "color": "Xanh denim",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-quan-vay-007",
+    "base": "Quần / váy",
+    "name": "Chân váy bút chì",
+    "color": "Xanh navy",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-quan-vay-008",
+    "base": "Quần / váy",
+    "name": "Chân váy hoa dáng dài",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-quan-vay-009",
+    "base": "Quần / váy",
+    "name": "Chân váy quấn",
+    "color": "Nâu be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "quan-vay-010",
+    "base": "Quần / váy",
+    "name": "Quần tây ống rộng",
+    "color": "Đen",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-vay-lien-001",
+    "base": "Váy liền",
+    "name": "Đầm hoa tay ngắn",
+    "color": "Xanh navy",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-002",
+    "base": "Váy liền",
+    "name": "Đầm sơ mi thắt eo",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-003",
+    "base": "Váy liền",
+    "name": "Đầm xếp ly cổ bẻ",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-004",
+    "base": "Váy liền",
+    "name": "Đầm hai dây cổ đổ",
+    "color": "Xanh lục",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-005",
+    "base": "Váy liền",
+    "name": "Đầm hoa tay phồng",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-006",
+    "base": "Váy liền",
+    "name": "Đầm suông kẻ ô",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-007",
+    "base": "Váy liền",
+    "name": "Đầm quấn tay dài",
+    "color": "Đỏ đô",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-008",
+    "base": "Váy liền",
+    "name": "Đầm len ôm dáng",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-009",
+    "base": "Váy liền",
+    "name": "Đầm tay phồng nhún eo",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-010",
+    "base": "Váy liền",
+    "name": "Đầm nhung tay dài",
+    "color": "Đỏ rượu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-011",
+    "base": "Váy liền",
+    "name": "Đầm ren thắt eo",
+    "color": "Trắng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-012",
+    "base": "Váy liền",
+    "name": "Đầm blazer",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-013",
+    "base": "Váy liền",
+    "name": "Đầm kẻ cổ vuông",
+    "color": "Xanh xám",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-014",
+    "base": "Váy liền",
+    "name": "Đầm tầng tay phồng",
+    "color": "Hồng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-015",
+    "base": "Váy liền",
+    "name": "Đầm yếm thắt eo",
+    "color": "Cam đất",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-016",
+    "base": "Váy liền",
+    "name": "Đầm cổ yếm xếp ly",
+    "color": "Vàng be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-vay-lien-017",
+    "base": "Váy liền",
+    "name": "Đầm đen tay phồng",
+    "color": "Đen",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-khoac-001",
+    "base": "Áo khoác",
+    "name": "Áo khoác có mũ phối màu",
+    "color": "Kem tím",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-khoac-002",
+    "base": "Áo khoác",
+    "name": "Áo khoác chần bông",
+    "color": "Xanh ô liu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-khoac-003",
+    "base": "Áo khoác",
+    "name": "Jacket da khóa chéo",
+    "color": "Nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-khoac-004",
+    "base": "Áo khoác",
+    "name": "Áo khoác len dáng dài",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-khoac-005",
+    "base": "Áo khoác",
+    "name": "Bomber trơn",
+    "color": "Xanh rêu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-khoac-006",
+    "base": "Áo khoác",
+    "name": "Áo khoác tweed cài nút",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-khoac-007",
+    "base": "Áo khoác",
+    "name": "Jacket denim",
+    "color": "Xanh denim",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-khoac-008",
+    "base": "Áo khoác",
+    "name": "Trench coat thắt eo",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-khoac-009",
+    "base": "Áo khoác",
+    "name": "Blazer một hàng nút",
+    "color": "Đen",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-ao-khoac-010",
+    "base": "Áo khoác",
+    "name": "Áo ghi lê phao",
+    "color": "Hồng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "ao-khoac-011",
+    "base": "Áo khoác",
+    "name": "Jacket da cổ bẻ",
+    "color": "Nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-khoac-012",
+    "base": "Áo khoác",
+    "name": "Blazer dáng suông",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-khoac-013",
+    "base": "Áo khoác",
+    "name": "Jacket denim túi ngực",
+    "color": "Xanh denim",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "ao-khoac-014",
+    "base": "Áo khoác",
+    "name": "Jacket cổ bẻ",
+    "color": "Nâu đỏ",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "giay-001",
+    "base": "Giày",
+    "name": "Loafer đế dày",
+    "color": "Đỏ đô",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-giay-002",
+    "base": "Giày",
+    "name": "Sandal cao gót quai mảnh",
+    "color": "Be ánh kim",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "giay-003",
+    "base": "Giày",
+    "name": "Sneaker cổ thấp",
+    "color": "Tím nhạt",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "giay-004",
+    "base": "Giày",
+    "name": "Boot cao cổ",
+    "color": "Nâu đậm",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "giay-005",
+    "base": "Giày",
+    "name": "Sandal quai đan",
+    "color": "Nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "giay-006",
+    "base": "Giày",
+    "name": "Sneaker phối mảng màu",
+    "color": "Trắng xanh",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-giay-007",
+    "base": "Giày",
+    "name": "Giày slingback mũi phối",
+    "color": "Kem đen",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-giay-008",
+    "base": "Giày",
+    "name": "Giày búp bê thắt nơ",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-giay-009",
+    "base": "Giày",
+    "name": "Sandal gót mảnh",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "giay-010",
+    "base": "Giày",
+    "name": "Boot cổ ngắn",
+    "color": "Nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "giay-011",
+    "base": "Giày",
+    "name": "Sneaker đế dày",
+    "color": "Trắng kem",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-giay-012",
+    "base": "Giày",
+    "name": "Sandal gót vuông",
+    "color": "Nâu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-giay-013",
+    "base": "Giày",
+    "name": "Mary Jane bóng",
+    "color": "Đen",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-giay-014",
+    "base": "Giày",
+    "name": "Giày sục mũi nhọn",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-giay-015",
+    "base": "Giày",
+    "name": "Giày búp bê quai ngang",
+    "color": "Xanh xám",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-001",
+    "base": "Túi",
+    "name": "Túi quai nhún",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-002",
+    "base": "Túi",
+    "name": "Balo mini",
+    "color": "Be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-003",
+    "base": "Túi",
+    "name": "Túi baguette",
+    "color": "Xanh ô liu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-004",
+    "base": "Túi",
+    "name": "Túi rút dây",
+    "color": "Đỏ đô",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-005",
+    "base": "Túi",
+    "name": "Túi tote quai dài",
+    "color": "Kem nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-006",
+    "base": "Túi",
+    "name": "Túi đeo chần bông",
+    "color": "Kem",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-007",
+    "base": "Túi",
+    "name": "Túi cói quai xách",
+    "color": "Nâu be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-008",
+    "base": "Túi",
+    "name": "Túi xách có quai dài",
+    "color": "Nâu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-009",
+    "base": "Túi",
+    "name": "Túi nắp gập khóa cài",
+    "color": "Đen",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-010",
+    "base": "Túi",
+    "name": "Túi đeo nắp gập",
+    "color": "Nâu",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-011",
+    "base": "Túi",
+    "name": "Túi đeo vai dáng cong",
+    "color": "Đen",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-012",
+    "base": "Túi",
+    "name": "Túi đeo chần ô",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-013",
+    "base": "Túi",
+    "name": "Túi hộp tròn",
+    "color": "Hồng",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-014",
+    "base": "Túi",
+    "name": "Túi tote đan",
+    "color": "Nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-015",
+    "base": "Túi",
+    "name": "Clutch phong bì",
+    "color": "Be",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-016",
+    "base": "Túi",
+    "name": "Túi đeo vải",
+    "color": "Be",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-017",
+    "base": "Túi",
+    "name": "Túi xách nắp gập",
+    "color": "Xanh dương nhạt",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "tui-018",
+    "base": "Túi",
+    "name": "Túi tote denim",
+    "color": "Xanh nâu",
+    "style": "",
+    "gender": "unspecified"
+  },
+  {
+    "id": "female-tui-019",
+    "base": "Túi",
+    "name": "Túi xách khóa cài",
+    "color": "Xanh đậm",
+    "style": "",
+    "gender": "female"
+  },
+  {
+    "id": "female-tui-020",
+    "base": "Túi",
+    "name": "Clutch dây xích",
+    "color": "Vàng kem",
+    "style": "",
+    "gender": "female"
+  }
+]

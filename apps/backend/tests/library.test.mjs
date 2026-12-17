@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { fixture } from "./fixture.mjs";
+import { categories, states } from "../../web/src/features/wardrobe/types/garment.ts";
+
+test("library samples become private wardrobe items", async () => {
+  const image = await sharp({ create: { width: 4, height: 4, channels: 3, background: "white" } }).webp().toBuffer();
+  const sample = { id: "female-ao-001", base: categories[0], name: "Sample", color: "White", style: "Simple", gender: "female" };
+  const library = { list: async () => [sample], photo: async (id) => { assert.equal(id, sample.id); return image; } };
+  const origin = "http://127.0.0.1:3210";
+  const { api, pg } = await fixture(origin, library);
+  async function request(path, body, cookie) {
+    return api.request("/api/" + path, {
+      method: body ? "POST" : "GET",
+      headers: { origin, "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+  try {
+    assert.equal((await request("library")).status, 401);
+    const login = await request("auth/login", { email: "library@example.test", password: "example-test" });
+    const cookie = login.headers.getSetCookie()[0].split(";")[0];
+    const rows = await (await request("library", null, cookie)).json();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].gender, "female");
+    assert.equal((await request("library/female-ao-001/photo", null, cookie)).status, 200);
+    const draft = { id: crypto.randomUUID(), libraryId: sample.id, category: rows[0].category,
+      name: sample.name, color: sample.color, style: sample.style, status: states[0] };
+    assert.equal((await request("items", { ...draft, libraryId: "missing" }, cookie)).status, 400);
+    const saved = await request("items", draft, cookie);
+    assert.equal(saved.status, 200);
+    const items = await saved.json();
+    assert.equal(items.length, 1);
+    assert.ok(items[0].image.startsWith("/api/photos/"));
+    assert.equal((await request(items[0].image.slice(5), null, cookie)).status, 200);
+    const other = await request("auth/login", { email: "other-library@example.test", password: "example-test" });
+    const otherCookie = other.headers.getSetCookie()[0].split(";")[0];
+    assert.equal((await request(items[0].image.slice(5), null, otherCookie)).status, 404);
+  } finally { await pg.close(); }
+});

@@ -1,0 +1,128 @@
+.catalog-tabs,
+.catalog-tools,
+.catalog-row > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.catalog-tabs {
+  margin-bottom: 22px;
+}
+.catalog-tabs button {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 14px 18px;
+  font-weight: 600;
+}
+.catalog-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.catalog-tabs b {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--lime);
+  color: var(--ink);
+}
+.catalog-tools {
+  padding: 20px;
+}
+.catalog-tools label {
+  flex: 1;
+  position: relative;
+}
+.catalog-tools input {
+  padding-left: 40px;
+  min-height: 46px;
+}
+.catalog-tools label svg {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+}
+.catalog-tools select {
+  width: auto;
+  min-height: 46px;
+}
+.catalog-row {
+  padding: 15px 22px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1.3fr) 1fr 125px 208px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.catalog-head {
+  background: #f6f7f4;
+  font-size: 12px;
+  color: var(--muted);
+}
+.catalog-base {
+  color: var(--muted);
+}
+.catalog-row button {
+  padding: 9px 6px;
+  font-size: 13px;
+}
+.catalog-row button:hover {
+  background: #eff3e9;
+}
+.catalog-row svg {
+  width: 16px;
+}
+.options button,
+.chips button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+}
+.options button {
+  height: auto;
+  min-height: 49px;
+  padding: 8px;
+}
+@media (max-width: 850px) {
+  .catalog-head {
+    display: none;
+  }
+  .catalog-row:not(.catalog-head) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 15px;
+  }
+  .catalog-row .state-pill {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .catalog-row > div {
+    grid-column: 1/-1;
+  }
+  .catalog-base {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  .catalog-base:before {
+    content: "Quy tắc · ";
+  }
+  .catalog-tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 12px;
+  }
+  .catalog-tools label {
+    grid-column: 1/-1;
+  }
+  .catalog-tabs button {
+    padding: 12px 8px;
+    flex: 1;
+    font-size: 12px;
+  }
+  .catalog-tabs svg {
+    display: none;
+  }
+  .catalog-tools .primary,
+  .catalog-tools select {
+    font-size: 12px;
+    padding: 8px;
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@ai-stylist/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hono": "4.12.9",
+    "@hono/node-server": "1.19.11",
+    "postgres": "3.4.7",
+    "sharp": "0.35.5",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.ts",
+    "test": "node --test tests/integration.test.mjs tests/storage.test.mjs tests/library.test.mjs tests/import-library.test.mjs",
+    "init:pg": "node --env-file=.env tests/postgres.mjs --init",
+    "test:browser": "node tests/browser.mjs",
+    "test:pg": "node --env-file=.env tests/postgres.mjs",
+    "test:profile:pg": "node --env-file=.env tests/profile-postgres.mjs",
+    "import:library": "node scripts/import-library.mjs"
+  }
+}

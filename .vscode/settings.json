@@ -1,0 +1,13 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.gitkeep": true
+  },
+  "explorer.compactFolders": false,
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "search.exclude": {
+    "**/dist": true,
+    "**/coverage": true
+  }
+}

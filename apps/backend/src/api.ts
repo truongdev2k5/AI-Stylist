@@ -1,0 +1,210 @@
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { getCookie } from "hono/cookie";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+import {
+  admin,
+  fail,
+  uuid,
+  type Actor,
+  type Query,
+  type Database,
+} from "./shared/core.ts";
+import { identity, actor } from "./modules/identity/auth.ts";
+import type { AuthPort } from "./infrastructure/auth/supabase.ts";
+import {
+  type StoragePort,
+  decodePhoto,
+} from "./infrastructure/storage/private.ts";
+import { items, garment, save } from "./modules/wardrobe/items.ts";
+import { fileLibrary, type LibraryPort } from "./modules/wardrobe/library.ts";
+import { catalog, saveCatalog } from "./modules/catalog/catalog.ts";
+import { users, status } from "./modules/identity/admin.ts";
+import { profile, updateProfile } from "./modules/identity/profile.ts";
+import { history, record } from "./modules/feedback/events.ts";
+export function createApi(
+  db: Database,
+  auth: AuthPort,
+  storage: StoragePort,
+  origin: string,
+  library: LibraryPort = fileLibrary(),
+) {
+  const app = new Hono().basePath("/api");
+  app.use("*", async (c, next) => {
+    c.header("Cache-Control", "no-store");
+    c.header("X-Content-Type-Options", "nosniff");
+    if (
+      c.req.method !== "GET" &&
+      (c.req.header("origin") !== origin ||
+        !c.req.header("content-type")?.startsWith("application/json"))
+    )
+      fail(403, "Nguồn yêu cầu không hợp lệ.");
+    await next();
+  });
+  app.use("*", bodyLimit({ maxSize: 1450000 }));
+  app.onError((e, c) => {
+    if (e instanceof HTTPException)
+      return c.json({ error: e.message }, e.status);
+    if (e instanceof z.ZodError || e instanceof SyntaxError)
+      return c.json({ error: "Dữ liệu không hợp lệ." }, 400);
+    if ("code" in e && /^(23|P0001|42501)/.test(String(e.code)))
+      return c.json(
+        { error: "Dữ liệu thay đổi hoặc thao tác không được phép." },
+        409,
+      );
+    console.error("API", e.name, "code" in e ? e.code : "unavailable");
+    return c.json({ error: "Dịch vụ chưa sẵn sàng." }, 503);
+  });
+  app.get("/health", (c) => c.json({ ok: true }));
+  app.get("/health/db", async (c) => {
+    await db.tx((q) => q("SELECT account_id FROM accounts LIMIT 0"));
+    return c.json({ ok: true });
+  });
+  app.route("/auth", identity(db, auth, origin.startsWith("https:")));
+  function run<T>(
+    c: Context,
+    fn: (q: Query, a: Actor) => Promise<T>,
+    role?: "admin" | "user",
+  ) {
+    return db.tx(async (q) => {
+      const a = await actor(q, getCookie(c, "stylist"));
+      const expected = c.req.header("x-stylist-account");
+      if (expected && a.id !== expected)
+        fail(401, "Tài khoản đã thay đổi. Hãy tải lại trang.");
+      if (role === "admin") {
+        admin(a);
+        await q("SELECT set_config('ai_stylist.admin_id',$1,true)", [a.id]);
+      }
+      if (role === "user" && a.role !== "user")
+        fail(403, "Cần tài khoản người dùng.");
+      return fn(q, a);
+    });
+  }
+  app.get("/session", async (c) =>
+    c.json(
+      await run(c, async (q, a) => ({ id: a.id, name: a.name, role: a.role })),
+    ),
+  );
+  async function lists(q: Query) {
+    return {
+      category: await catalog(q, "category"),
+      occasion: await catalog(q, "occasion"),
+    };
+  }
+  app.get("/catalog", async (c) => c.json(await run(c, lists)));
+  app.post("/catalog", async (c) =>
+    c.json(
+      await run(
+        c,
+        async (q) => {
+          await saveCatalog(q, await c.req.json());
+          return lists(q);
+        },
+        "admin",
+      ),
+    ),
+  );
+  app.get("/users", async (c) => c.json(await run(c, users, "admin")));
+  app.post("/users", async (c) =>
+    c.json(await run(c, async (q) => status(q, await c.req.json()), "admin")),
+  );
+  app.get("/items", async (c) =>
+    c.json(await run(c, (q, a) => items(q, a.id), "user")),
+  );
+  app.get("/library", async (c) => {
+    const result = await run(c, async (q) => {
+      const types = await catalog(q, "category");
+      return (await library.list()).flatMap((entry) => {
+        const category = types.find((t) => t.active && t.base === entry.base);
+        return category ? [{ ...entry, category: category.id, image: `/api/library/${entry.id}/photo` }] : [];
+      });
+    }, "user");
+    return c.json(result);
+  });
+  app.get("/library/:id/photo", async (c) => {
+    await run(c, async () => true, "user");
+    const bytes = await library.photo(c.req.param("id"));
+    return c.body(new Uint8Array(bytes), 200, { "Content-Type": "image/webp" });
+  });
+  app.post("/items", async (c) => {
+    const g = garment.parse(await c.req.json());
+    let key: string | undefined;
+    try {
+      const result = await run(
+        c,
+        async (q, a) => {
+          if (g.libraryId) {
+            if (g.version || g.image || g.deletedAt || g.archived) fail(400, "Mẫu thư viện chỉ dùng khi thêm món mới.");
+            const entry = (await library.list()).find((e) => e.id === g.libraryId);
+            const types = await catalog(q, "category");
+            if (!entry || !types.some((t) => t.id === g.category && t.active && t.base === entry.base))
+              fail(400, "Mẫu hoặc danh mục không còn khả dụng.");
+            const next = crypto.randomUUID();
+            await storage.put(next, await library.photo(entry.id));
+            key = next;
+          } else if (g.image?.startsWith("data:") && !g.deletedAt) {
+            const bytes = await decodePhoto(g.image);
+            const next = crypto.randomUUID();
+            await storage.put(next, bytes);
+            key = next;
+          }
+          return save(q, a.id, g, key);
+        },
+        "user",
+      );
+      return c.json(result);
+    } catch (err) {
+      if (key)
+        await storage
+          .remove(key)
+          .catch(() => console.error("Cần rà soát ảnh bỏ dở"));
+      throw err;
+    }
+  });
+  app.get("/photos/:id", async (c) => {
+    const [row] = await run(
+      c,
+      (q, a) =>
+        q(
+          `SELECT storage_key FROM garment_images i JOIN garments g USING(garment_id)
+ WHERE i.image_id=$1 AND g.account_id=$2 AND g.deleted_at IS NULL AND i.purpose='wardrobe'
+ AND i.image_id=(SELECT image_id FROM garment_images WHERE garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC LIMIT 1)`,
+          [uuid.parse(c.req.param("id")), a.id],
+        ),
+      "user",
+    );
+    if (!row) fail(404, "Không tìm thấy ảnh.");
+    return c.body(new Uint8Array(await storage.get(row.storage_key)), 200, {
+      "Content-Type": "image/webp",
+    });
+  });
+  app.get("/profile", async (c) =>
+    c.json(await run(c, (q, a) => profile(q, a.id), "user")),
+  );
+  app.post("/profile", async (c) =>
+    c.json(
+      await run(
+        c,
+        async (q, a) => updateProfile(q, a, await c.req.json()),
+        "user",
+      ),
+    ),
+  );
+  app.get("/events", async (c) =>
+    c.json(await run(c, (q, a) => history(q, a.id), "user")),
+  );
+  app.post("/events", async (c) =>
+    c.json(
+      await run(
+        c,
+        async (q, a) => {
+          await record(q, a.id, await c.req.json());
+          return history(q, a.id);
+        },
+        "user",
+      ),
+    ),
+  );
+  return app;
+}

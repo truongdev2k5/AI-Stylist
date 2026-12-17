@@ -1,0 +1,236 @@
+.suggestions h2 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.available,
+.result-heading button {
+  color: #495344;
+  font-size: 13px;
+  padding: 10px 0;
+}
+.brief {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 24px 26px;
+  border-radius: 18px;
+  margin-top: 24px;
+}
+.options,
+.refine {
+  display: flex;
+  gap: 12px;
+}
+.options {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.options button {
+  border: 1px solid var(--line);
+  height: 49px;
+  font-weight: 500;
+}
+.options button:hover,
+.look:hover {
+  border-color: #83906a;
+}
+.options [aria-pressed="true"] {
+  background: var(--lime);
+  border-color: #c4de75;
+}
+.refine {
+  margin-top: 22px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.refine label {
+  font-size: 13px;
+  font-weight: 500;
+  margin-right: 5px;
+}
+.refine select {
+  flex: 1;
+  background: #fafbf8;
+}
+.refine svg {
+  color: var(--lime);
+}
+.result-heading {
+  margin: 30px 0 16px;
+}
+.result-heading h2 {
+  font-size: 22px;
+}
+.result-heading small,
+.piece small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.outfits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.look {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  align-items: stretch;
+  border-radius: 17px;
+  text-align: left;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
+}
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  background: #f2efeb;
+  padding: 5%;
+  aspect-ratio: 1.1;
+  gap: 6px;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+}
+.mosaic .photo {
+  width: 94%;
+  mix-blend-mode: multiply;
+  max-width: 100%;
+  border-radius: 9px;
+}
+.mosaic.pieces-1 {
+  grid-template-columns: 1fr;
+}
+.mosaic.pieces-1 .photo {
+  width: 80%;
+}
+.pieces-3 .photo:first-child {
+  grid-row: span 2;
+  width: 100%;
+}
+.pieces-3 .photo:not(:first-child) {
+  width: 82%;
+}
+.caption {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: flex-start;
+  padding: 19px;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.caption strong {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.number {
+  font-size: 11px;
+  letter-spacing: 1.35px;
+  font-weight: 600;
+  color: #58664c;
+}
+.detail-link {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding-top: 12px;
+  font-weight: 500;
+}
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.piece .photo {
+  width: 66px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.piece button {
+  margin-left: auto;
+  padding: 9px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+button.piece:hover,
+.piece button:hover,
+.result-heading button:hover,
+.available:hover {
+  background: #f2f6ea;
+}
+.selection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #e8f4cd;
+  padding: 12px;
+  border-radius: 10px;
+}
+.remove-item {
+  color: #9d352b;
+  padding: 8px 0;
+}
+@media (max-width: 1050px) {
+  .outfits {
+    gap: 12px;
+  }
+  .caption {
+    padding: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .brief {
+    padding: 16px;
+  }
+  .refine {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .refine label {
+    width: 100%;
+  }
+  .refine button.primary {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .refine select {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .outfits {
+    grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  }
+  .suggestions .heading,
+  .result-heading {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .suggestions .heading button {
+    font-size: 12px;
+  }
+  nav {
+    row-gap: 4px;
+  }
+  nav button {
+    flex: 1 0 45%;
+  }
+}

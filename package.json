@@ -1,0 +1,37 @@
+{
+  "name": "ai-stylist",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:api": "tsc -p apps/backend && tsc -p apps/web && vite build apps/web --mode api --outDir dist-api",
+    "check": "node scripts/check-structure.mjs",
+    "test:db": "node scripts/test-db.mjs",
+    "test": "npm run check && npm run test:db && npm run test:outfits",
+    "dev": "vite apps/web",
+    "build": "tsc -p apps/web && vite build apps/web --base=./",
+    "test:admin": "node apps/web/tests/admin.mjs",
+    "test:ui": "node apps/web/tests/wardrobe.mjs && node apps/web/tests/recommendation.mjs && node apps/web/tests/feedback.mjs && node apps/web/tests/profile.mjs && node apps/web/tests/auth.mjs",
+    "preview:html": "npm run build && node scripts/preview.mjs",
+    "format": "prettier --write apps/web/src apps/web/tests scripts/preview.mjs",
+    "test:outfits": "node --experimental-strip-types --test apps/web/tests/outfits.test.mjs apps/web/tests/feedback.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "lucide-react": "^1.92.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "type": "module"
+}

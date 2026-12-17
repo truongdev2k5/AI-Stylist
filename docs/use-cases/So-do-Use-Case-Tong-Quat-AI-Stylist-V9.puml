@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam shadowing false
+actor "Người dùng" as User
+actor "Quản trị viên" as Admin
+rectangle " " {
+    usecase "Đăng nhập" as Login
+    usecase "Quản lý hồ sơ và quyền dữ liệu" as Account
+    usecase "Quản lý tủ đồ cá nhân" as Wardrobe
+    usecase "Gợi ý phối đồ" as Recommendation
+    usecase "Phản hồi và cá nhân hóa" as Feedback
+    usecase "Quản lý tài khoản người dùng" as ManageUsers
+    usecase "Quản lý danh mục phối đồ" as ManageCatalog
+    Login -[hidden]down-> Account
+    Account -[hidden]down-> Wardrobe
+    Wardrobe -[hidden]down-> Recommendation
+    Recommendation -[hidden]down-> Feedback
+    Feedback -[hidden]down-> ManageUsers
+    ManageUsers -[hidden]down-> ManageCatalog
+}
+User -- Login
+User -- Account
+User -- Wardrobe
+User -- Recommendation
+User -- Feedback
+Login -- Admin
+ManageUsers -- Admin
+ManageCatalog -- Admin
+@enduml
