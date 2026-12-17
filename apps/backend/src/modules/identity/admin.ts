@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { one, uuid, type Query } from "../../shared/core.ts";
 export async function auditLog(q: Query, page: number, action?: string, entity?: string) {
+  const filters: string[] = [];
+  const params: unknown[] = [];
+  if (action) {
+    params.push(action);
+    filters.push(`l.action=$${params.length}::text`);
+  }
+  if (entity) {
+    params.push(entity);
+    filters.push(`l.entity_type=$${params.length}::text`);
+  }
+  params.push(page * 50);
   const rows = await q(
     `SELECT l.log_id::text id,l.action,l.entity_type "entityType",l.entity_id "entityId",
        l.occurred_at "occurredAt",coalesce(p.display_name,a.login_name) "adminName",
@@ -10,9 +21,9 @@ export async function auditLog(q: Query, page: number, action?: string, entity?:
      LEFT JOIN accounts target ON l.entity_type='accounts' AND target.account_id=l.entity_id
      LEFT JOIN garment_types gt ON l.entity_type='garment_types' AND gt.type_id=l.entity_id
      LEFT JOIN occasions o ON l.entity_type='occasions' AND o.occasion_id=l.entity_id
-     WHERE ($1::text IS NULL OR l.action=$1) AND ($2::text IS NULL OR l.entity_type=$2)
-     ORDER BY l.occurred_at DESC,l.log_id DESC LIMIT 51 OFFSET $3`,
-    [action ?? null, entity ?? null, page * 50],
+     ${filters.length ? "WHERE " + filters.join(" AND ") : ""}
+     ORDER BY l.occurred_at DESC,l.log_id DESC LIMIT 51 OFFSET $${params.length}::integer`,
+    params,
   );
   return { entries: rows.slice(0, 50), hasMore: rows.length > 50 };
 }
