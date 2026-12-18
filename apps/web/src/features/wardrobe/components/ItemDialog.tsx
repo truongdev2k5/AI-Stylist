@@ -255,14 +255,14 @@ export function ItemDialog({ initial, close, save }: Props) {
             <label>Độ nét: {sharpness}%
               <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
             </label>
-            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền trắng và xử lý ảnh</button>
+            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền sáng và xử lý ảnh</button>
             <small>Điều chỉnh độ sáng, độ nét rồi nhấn xử lý lại để cập nhật ảnh xem trước. Việc tăng độ sáng hoặc nét có thể làm đổi màu hoặc tạo nhiễu.</small>
             <small>Ảnh xử lý trên thiết bị. Lần đầu cần mạng để tải mô hình; hãy kiểm tra mép và chi tiết món đồ.</small>
             {processedPhoto && <div>
-              <img src={processedPhoto} alt="Xem trước ảnh nền trắng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />
+              <img src={processedPhoto} alt="Xem trước ảnh nền sáng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />
               <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
-                Dùng ảnh nền trắng khi phân tích và lưu
+                Dùng ảnh nền sáng khi phân tích và lưu
               </label>
             </div>}
             {online && <>

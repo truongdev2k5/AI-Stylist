@@ -33,13 +33,15 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
   }
   layerContext.putImageData(pixels, 0, 0);
   const canvas = document.createElement("canvas");
-  canvas.width = transparent.width;
-  canvas.height = transparent.height;
+  canvas.width = canvas.height = Math.max(transparent.width, transparent.height);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Không thể tạo ảnh xem trước.");
-  context.fillStyle = "#ffffff";
+  const background = context.createLinearGradient(0, 0, 0, canvas.height);
+  background.addColorStop(0, "#f8f8f6");
+  background.addColorStop(1, "#ecece9");
+  context.fillStyle = background;
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(layer, 0, 0);
+  context.drawImage(layer, (canvas.width - layer.width) / 2, (canvas.height - layer.height) / 2);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
   if (!blob) throw new Error("Không thể tạo ảnh đã xử lý.");
   return preparePhoto(new File([blob], "processed.webp", { type: "image/webp" }));
