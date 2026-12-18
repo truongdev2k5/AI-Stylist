@@ -1,7 +1,7 @@
 import { preparePhoto } from "./preparePhoto";
 
 // The model is loaded on demand and is cached by the browser where supported.
-export async function removeBackground(file: File, brightness = 100, sharpness = 0): Promise<string> {
+export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 50): Promise<string> {
   const source = await preparePhoto(file);
   const { pipeline } = await import("@huggingface/transformers");
   const segment = await pipeline("background-removal", "onnx-community/ormbg-ONNX", { dtype: "q8" });
@@ -18,9 +18,12 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
   const original = new Uint8ClampedArray(pixels.data);
   const amount = Math.max(0, Math.min(sharpness, 50)) / 100;
   const light = Math.max(80, Math.min(brightness, 150)) / 100;
+  const threshold = Math.max(0, Math.min(cut, 90)) / 100 * 255;
   for (let y = 0; y < layer.height; y++) for (let x = 0; x < layer.width; x++) {
     const p = (y * layer.width + x) * 4;
     if (!original[p + 3]) continue;
+    // Giảm vùng nền mờ; giữ cạnh chuyển tiếp nhẹ để tránh viền răng cưa.
+    pixels.data[p + 3] = Math.max(0, Math.min(255, (original[p + 3] - threshold) * 255 / 32));
     for (let c = 0; c < 3; c++) {
       let value = original[p + c];
       if (amount && x > 0 && y > 0 && x < layer.width - 1 && y < layer.height - 1) {

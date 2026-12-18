@@ -33,6 +33,7 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [useProcessed, setUseProcessed] = useState(false);
   const [brightness, setBrightness] = useState(100);
   const [sharpness, setSharpness] = useState(0);
+  const [cut, setCut] = useState(50);
   const form = useRef<HTMLFormElement>(null);
 
   async function processPhoto() {
@@ -43,7 +44,7 @@ export function ItemDialog({ initial, close, save }: Props) {
     setProcessedPhoto("");
     setUseProcessed(false);
     try {
-      const result = await removeBackground(photo, brightness, sharpness);
+      const result = await removeBackground(photo, brightness, sharpness, cut);
       setProcessedPhoto(result);
     } catch {
       setError("Không xử lý được ảnh. Hãy kiểm tra kết nối tải mô hình hoặc dùng ảnh gốc.");
@@ -255,8 +256,11 @@ export function ItemDialog({ initial, close, save }: Props) {
             <label>Độ nét: {sharpness}%
               <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
             </label>
+            <label>Mức loại bỏ nền: {cut}%
+              <input type="range" min="0" max="90" step="5" value={cut} onChange={(e) => { setCut(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>
             <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền sáng và xử lý ảnh</button>
-            <small>Điều chỉnh độ sáng, độ nét rồi nhấn xử lý lại để cập nhật ảnh xem trước. Việc tăng độ sáng hoặc nét có thể làm đổi màu hoặc tạo nhiễu.</small>
+            <small>Điều chỉnh rồi nhấn xử lý lại. Tăng mức loại bỏ nền nếu còn nền cũ; giảm nếu mép trang phục bị mất. Kiểm tra lại màu sắc và chi tiết trước khi lưu.</small>
             <small>Ảnh xử lý trên thiết bị. Lần đầu cần mạng để tải mô hình; hãy kiểm tra mép và chi tiết món đồ.</small>
             {processedPhoto && <div>
               <img src={processedPhoto} alt="Xem trước ảnh nền sáng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />
