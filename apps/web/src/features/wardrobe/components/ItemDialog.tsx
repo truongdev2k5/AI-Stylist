@@ -31,6 +31,8 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [processing, setProcessing] = useState(false);
   const [processedPhoto, setProcessedPhoto] = useState("");
   const [useProcessed, setUseProcessed] = useState(false);
+  const [brightness, setBrightness] = useState(100);
+  const [sharpness, setSharpness] = useState(0);
   const form = useRef<HTMLFormElement>(null);
 
   async function processPhoto() {
@@ -41,7 +43,7 @@ export function ItemDialog({ initial, close, save }: Props) {
     setProcessedPhoto("");
     setUseProcessed(false);
     try {
-      const result = await removeBackground(photo);
+      const result = await removeBackground(photo, brightness, sharpness);
       setProcessedPhoto(result);
     } catch {
       setError("Không xử lý được ảnh. Hãy kiểm tra kết nối tải mô hình hoặc dùng ảnh gốc.");
@@ -247,7 +249,14 @@ export function ItemDialog({ initial, close, save }: Props) {
                 ? "Bạn có thể nhập tay hoặc dùng AI để gợi ý thông tin."
                 : "Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI."}
             </small>
-            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền trắng</button>
+            <label>Độ sáng: {brightness}%
+              <input type="range" min="80" max="150" step="5" value={brightness} onChange={(e) => { setBrightness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>
+            <label>Độ nét: {sharpness}%
+              <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>
+            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền trắng và xử lý ảnh</button>
+            <small>Điều chỉnh độ sáng, độ nét rồi nhấn xử lý lại để cập nhật ảnh xem trước. Việc tăng độ sáng hoặc nét có thể làm đổi màu hoặc tạo nhiễu.</small>
             <small>Ảnh xử lý trên thiết bị. Lần đầu cần mạng để tải mô hình; hãy kiểm tra mép và chi tiết món đồ.</small>
             {processedPhoto && <div>
               <img src={processedPhoto} alt="Xem trước ảnh nền trắng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />

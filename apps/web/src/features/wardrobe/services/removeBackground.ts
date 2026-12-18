@@ -1,13 +1,37 @@
 import { preparePhoto } from "./preparePhoto";
 
 // The model is loaded on demand and is cached by the browser where supported.
-export async function removeBackground(file: File): Promise<string> {
+export async function removeBackground(file: File, brightness = 100, sharpness = 0): Promise<string> {
   const source = await preparePhoto(file);
   const { pipeline } = await import("@huggingface/transformers");
   const segment = await pipeline("background-removal", "onnx-community/ormbg-ONNX", { dtype: "q8" });
   const result = await segment(source);
   const image = Array.isArray(result) ? result[0] : result;
   const transparent = image.toCanvas() as HTMLCanvasElement;
+  const layer = document.createElement("canvas");
+  layer.width = transparent.width;
+  layer.height = transparent.height;
+  const layerContext = layer.getContext("2d");
+  if (!layerContext) throw new Error("Không thể xử lý ảnh.");
+  layerContext.drawImage(transparent, 0, 0);
+  const pixels = layerContext.getImageData(0, 0, layer.width, layer.height);
+  const original = new Uint8ClampedArray(pixels.data);
+  const amount = Math.max(0, Math.min(sharpness, 50)) / 100;
+  const light = Math.max(80, Math.min(brightness, 150)) / 100;
+  for (let y = 0; y < layer.height; y++) for (let x = 0; x < layer.width; x++) {
+    const p = (y * layer.width + x) * 4;
+    if (!original[p + 3]) continue;
+    for (let c = 0; c < 3; c++) {
+      let value = original[p + c];
+      if (amount && x > 0 && y > 0 && x < layer.width - 1 && y < layer.height - 1) {
+        const left = p - 4, right = p + 4, above = p - layer.width * 4, below = p + layer.width * 4;
+        const neighbor = (n: number) => original[n + 3] > 240 ? original[n + c] : value;
+        value += amount * (4 * value - neighbor(left) - neighbor(right) - neighbor(above) - neighbor(below));
+      }
+      pixels.data[p + c] = Math.max(0, Math.min(255, value * light));
+    }
+  }
+  layerContext.putImageData(pixels, 0, 0);
   const canvas = document.createElement("canvas");
   canvas.width = transparent.width;
   canvas.height = transparent.height;
@@ -15,7 +39,7 @@ export async function removeBackground(file: File): Promise<string> {
   if (!context) throw new Error("Không thể tạo ảnh xem trước.");
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(transparent, 0, 0);
+  context.drawImage(layer, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
   if (!blob) throw new Error("Không thể tạo ảnh đã xử lý.");
   return preparePhoto(new File([blob], "processed.webp", { type: "image/webp" }));
