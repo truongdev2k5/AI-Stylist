@@ -4,8 +4,20 @@ import { preparePhoto } from "./preparePhoto";
 export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 10): Promise<string> {
   const source = await preparePhoto(file);
   const { pipeline } = await import("@huggingface/transformers");
-  const segment = await pipeline("background-removal", "onnx-community/BiRefNet_lite-ONNX", { dtype: "fp32", revision: "f82954f" });
-  const result = await segment(source);
+  let segment;
+  try {
+    segment = await pipeline("background-removal", "onnx-community/BiRefNet_lite-ONNX", { dtype: "fp32" });
+  } catch (error) {
+    console.error("Không tải được mô hình tách nền", error);
+    throw new Error("Không tải được mô hình tách nền. Kiểm tra mạng và thử lại; lần đầu cần tải khoảng 224 MB.");
+  }
+  let result;
+  try {
+    result = await segment(source);
+  } catch (error) {
+    console.error("Mô hình không xử lý được ảnh", error);
+    throw new Error("Đã tải mô hình nhưng không xử lý được ảnh. Hãy thử ảnh nhỏ hơn hoặc dùng ảnh gốc.");
+  }
   const image = Array.isArray(result) ? result[0] : result;
   const transparent = image.toCanvas() as HTMLCanvasElement;
   const layer = document.createElement("canvas");

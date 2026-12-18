@@ -46,8 +46,8 @@ export function ItemDialog({ initial, close, save }: Props) {
     try {
       const result = await removeBackground(photo, brightness, sharpness, cut);
       setProcessedPhoto(result);
-    } catch {
-      setError("Không xử lý được ảnh. Hãy kiểm tra kết nối tải mô hình hoặc dùng ảnh gốc.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không xử lý được ảnh. Hãy thử lại hoặc dùng ảnh gốc.");
     } finally {
       setProcessing(false);
     }
