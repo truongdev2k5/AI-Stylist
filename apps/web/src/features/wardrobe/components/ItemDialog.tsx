@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useCatalog, label } from "../../../shared/catalog";
 import { states, type Garment } from "../types/garment";
 import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
-import { online } from "../../../shared/api";
+import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
 
 const styles = [
@@ -23,9 +23,42 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [editing, setEditing] = useState(!initial);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [photoSelected, setPhotoSelected] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [notice, setNotice] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+
+  async function analyze() {
+    const current = form.current;
+    const photo = (current?.elements.namedItem("photo") as HTMLInputElement | null)?.files?.[0];
+    if (!current || !photo || !confirmed || analyzing || busy) return;
+    setAnalyzing(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api<{ name: string; category: string; color: string; style: string }>("items/analyze-photo", {
+        image: await preparePhoto(photo), nonPersonal: true,
+      });
+      if (form.current !== current) return;
+      const select = current.elements.namedItem("category") as HTMLSelectElement;
+      if (!Array.from(select.options).some((option) => option.value === result.category))
+        throw Error("Danh mục đã thay đổi. Hãy tải lại trang hoặc nhập thủ công.");
+      for (const key of ["name", "category", "color", "style"] as const) {
+        const field = current.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement;
+        field.value = result[key];
+      }
+      setNotice("Đã điền gợi ý từ AI. Kiểm tra và chỉnh lại thông tin trước khi lưu.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không phân tích được ảnh. Hãy nhập thủ công.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (analyzing || busy) return;
     const data = new FormData(event.currentTarget);
     const field = (key: string) => String(data.get(key) ?? "").trim();
     const photo = data.get("photo");
@@ -118,7 +151,8 @@ export function ItemDialog({ initial, close, save }: Props) {
       title={initial ? "Sửa thông tin trang phục" : "Thêm món đồ"}
       close={close}
     >
-      <form onSubmit={submit}>
+      <form ref={form} onSubmit={submit}>
+        <fieldset disabled={analyzing || busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "grid", gap: 12 }}>
         <label>
           Tên món đồ
           <input
@@ -177,21 +211,39 @@ export function ItemDialog({ initial, close, save }: Props) {
                 name="photo"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => {
+                  setPhotoSelected(Boolean(event.target.files?.length));
+                  setConfirmed(false);
+                  setNotice("");
+                  setError("");
+                }}
               />
             </label>
             <small>
               Ảnh lớn được tự động nén xuống tối đa 1 MB trước khi lưu. {online
-                ? "Ảnh chưa được phân tích bằng AI."
+                ? "Bạn có thể nhập tay hoặc dùng AI để gợi ý thông tin."
                 : "Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI."}
             </small>
+            {online && <>
+              <small>AI dùng Gemini. Chỉ gửi ảnh mẫu hoặc ảnh sản phẩm không chứa người, thông tin cá nhân hay dữ liệu bí mật; Google có thể dùng dữ liệu gói miễn phí để cải thiện dịch vụ. Bật quyền phân tích ảnh trong Hồ sơ trước.</small>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <input type="checkbox" checked={confirmed} disabled={!photoSelected} style={{ width: "auto", minHeight: 0, marginTop: 3 }} onChange={(event) => setConfirmed(event.target.checked)} />
+                <span>Tôi xác nhận ảnh đáp ứng điều kiện trên và đồng ý gửi ảnh này tới Gemini.</span>
+              </label>
+              <button type="button" className="primary" disabled={!photoSelected || !confirmed || analyzing || busy} onClick={analyze}>
+                {analyzing ? "Đang phân tích ảnh..." : "Phân tích ảnh bằng AI"}
+              </button>
+            </>}
           </>
         )}
+        </fieldset>
+        {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
         <footer>
           <button type="button" onClick={close}>
             Hủy
           </button>
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy || analyzing}>
             Lưu món đồ
           </button>
         </footer>

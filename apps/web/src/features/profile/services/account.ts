@@ -13,7 +13,7 @@ export const purposes = {
   ],
   images: [
     "Phân tích ảnh bằng AI",
-    "Cho phép AI nhận diện trang phục. Bản demo chưa gửi ảnh đi.",
+    "Cho phép nhận diện trang phục bằng Gemini khi bạn chủ động yêu cầu và xác nhận gửi ảnh mẫu không có dữ liệu cá nhân. Bạn có thể tắt quyền bất cứ lúc nào.",
   ],
 };
 export type Purpose = keyof typeof purposes;

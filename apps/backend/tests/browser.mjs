@@ -13,7 +13,7 @@ const photo = await sharp({ create: { width: 4, height: 4, channels: 3, backgrou
 const samples = ["Áo mẫu một", "Áo mẫu hai"].map((name, index) => ({
   id: "sample-" + index, base: categories[0], name, color: "Kem", style: "", gender: "female",
 }));
-const { api, pg } = await fixture(origin, { list: async () => samples, photo: async () => photo });
+const { api, pg } = await fixture(origin, { list: async () => samples, photo: async () => photo }, undefined, async () => ({ recognized: true, name: "Đầm AI", categoryName: "Váy liền", color: "Đen", style: "Thanh lịch" }));
 const app = new Hono().route("/", api);
 app.use(
   "/*",
@@ -67,6 +67,11 @@ try {
     .getByRole("button", { name: "Đã thêm" }).first().waitFor();
   await p.getByRole("dialog", { name: "Chọn từ thư viện" })
     .getByRole("button", { name: "Đóng" }).click();
+  await p.getByRole("button", { name: "Hồ sơ", exact: true }).click();
+  const permission = p.getByRole("switch", { name: "Phân tích ảnh bằng AI" });
+  await permission.click();
+  await p.getByRole("switch", { name: "Phân tích ảnh bằng AI", checked: true }).waitFor();
+  await p.getByRole("button", { name: /^Tủ đồ\s/ }).click();
   await click("Thêm món đồ");
   await fill("name", "Váy thử");
   await fill("color", "Đen");
@@ -79,6 +84,15 @@ try {
   await p.locator("input[name=photo]").setInputFiles({
     name: "large.png", mimeType: "image/png", buffer: largePhoto,
   });
+  const analyze = p.getByRole("button", { name: "Phân tích ảnh bằng AI" });
+  assert.equal(await analyze.isEnabled(), false);
+  await p.getByRole("checkbox", { name: /Tôi xác nhận ảnh/ }).check();
+  await analyze.click();
+  await p.getByRole("status").getByText(/Đã điền gợi ý từ AI/).waitFor();
+  assert.equal(await p.locator("input[name=name]").inputValue(), "Đầm AI");
+  assert.equal(await p.locator("input[name=color]").inputValue(), "Đen");
+  assert.equal(await p.locator("select[name=category] option:checked").textContent(), "Váy liền");
+  await fill("name", "Váy thử");
   await click("Lưu món đồ");
   await p.getByText("Váy thử", { exact: true }).click();
   await click("Sửa");

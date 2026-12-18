@@ -14,6 +14,7 @@ echo Building AI Stylist...
 call npm.cmd run build:api
 if errorlevel 1 goto failed
 echo Starting AI Stylist at http://127.0.0.1:3210/
+set "OPEN_BROWSER=1"
 call npm.cmd --prefix apps/backend start
 goto finished
 

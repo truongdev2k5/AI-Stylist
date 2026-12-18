@@ -23,12 +23,14 @@ import { catalog, saveCatalog } from "./modules/catalog/catalog.ts";
 import { users, status, auditLog } from "./modules/identity/admin.ts";
 import { profile, updateProfile } from "./modules/identity/profile.ts";
 import { history, record } from "./modules/feedback/events.ts";
+import { suggestion, type VisionPort } from "./infrastructure/ai/gemini/vision.ts";
 export function createApi(
   db: Database,
   auth: AuthPort,
   storage: StoragePort,
   origin: string,
   library: LibraryPort = fileLibrary(),
+  vision?: VisionPort,
 ) {
   const app = new Hono().basePath("/api");
   app.use("*", async (c, next) => {
@@ -120,6 +122,25 @@ export function createApi(
   app.get("/items", async (c) =>
     c.json(await run(c, (q, a) => items(q, a.id), "user")),
   );
+  async function visionCategories(q: Query, a: Actor) {
+    const [consent] = await q("SELECT granted FROM current_consents WHERE account_id=$1 AND purpose='images'", [a.id]);
+    if (!consent?.granted) fail(403, "Hãy bật quyền phân tích ảnh trong Hồ sơ trước khi dùng AI.");
+    return (await catalog(q, "category")).filter((entry) => entry.active);
+  }
+  app.post("/items/analyze-photo", async (c) => {
+    const categories = await run(c, visionCategories, "user");
+    const input = z.object({ image: z.string().max(1400000), nonPersonal: z.literal(true) }).parse(await c.req.json());
+    if (!vision) fail(503, "Chưa cấu hình Gemini trên máy chủ. Bạn vẫn có thể nhập thủ công.");
+    if (!categories.length) fail(409, "Chưa có danh mục trang phục khả dụng.");
+    const bytes = await decodePhoto(input.image);
+    const result = suggestion.safeParse(await vision(bytes, categories.map((entry) => entry.name)));
+    if (!result.success) fail(503, "Kết quả AI không hợp lệ. Hãy nhập thủ công.");
+    const current = await run(c, visionCategories, "user");
+    const match = current.find((entry) => entry.name === result.data.categoryName && categories.some((old) => old.id === entry.id && old.name === entry.name));
+    if (!result.data.recognized || !match || !result.data.name || !result.data.color)
+      fail(400, "Không nhận diện được một món đồ thuộc danh mục hiện tại. Hãy nhập thủ công.");
+    return c.json({ name: result.data.name, color: result.data.color, category: match.id, style: result.data.style });
+  });
   app.get("/library", async (c) => {
     const result = await run(c, async (q) => {
       const types = await catalog(q, "category");

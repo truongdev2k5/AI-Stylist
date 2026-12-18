@@ -4,7 +4,14 @@ import sharp from "sharp";
 import { fixture } from "./fixture.mjs";
 import { record, history } from "../src/modules/feedback/events.ts";
 const origin = "http://127.0.0.1:3210";
-const { api, db, pg, sent, photos } = await fixture(origin);
+let visionCalls = 0;
+let recognized = true;
+const { api, db, pg, sent, photos } = await fixture(origin, undefined, undefined, async (bytes, categories) => {
+  visionCalls++;
+  assert.equal((await sharp(bytes).metadata()).format, "webp");
+  assert.ok(categories.includes("Áo"));
+  return { recognized, name: "Áo sơ mi", color: "Trắng", categoryName: "Áo", style: "Công sở" };
+});
 function client() {
   const cookies = new Map();
   return async (path, data, status = 200) => {
@@ -90,6 +97,30 @@ test("API V3", async (t) => {
         );
       },
     );
+    await t.test("image analysis requires consent, validates photos, returns editable draft and never saves", async () => {
+      const tester = client();
+      await tester("auth/login", { email: "vision@example.test", password });
+      const bytes = await sharp({ create: { width: 5, height: 5, channels: 3, background: "white" } }).png().toBuffer();
+      const input = { image: "data:image/png;base64," + bytes.toString("base64"), nonPersonal: true };
+      await tester("items/analyze-photo", input, 403);
+      await admin("items/analyze-photo", input, 403);
+      assert.equal(visionCalls, 0);
+      await tester("profile", { purpose: "images", granted: true });
+      await tester("items/analyze-photo", { ...input, nonPersonal: false }, 400);
+      await tester("items/analyze-photo", { ...input, image: "data:image/png;base64,YWJj" }, 400);
+      const before = await tester("items");
+      const storageBefore = photos.size;
+      const draft = await tester("items/analyze-photo", input);
+      const catalog = await tester("catalog");
+      assert.deepEqual(draft, { name: "Áo sơ mi", color: "Trắng", category: catalog.category.find((entry) => entry.name === "Áo").id, style: "Công sở" });
+      assert.deepEqual(await tester("items"), before);
+      assert.equal(photos.size, storageBefore);
+      recognized = false;
+      await tester("items/analyze-photo", input, 400);
+      await tester("profile", { purpose: "images", granted: false });
+      await tester("items/analyze-photo", input, 403);
+      assert.equal(visionCalls, 2);
+    });
     await t.test(
       "four states, stale writes, cross-account access and image validation",
       async () => {

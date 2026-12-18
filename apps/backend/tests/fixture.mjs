@@ -10,7 +10,7 @@ export const schema = await readFile(
   ),
   "utf8",
 );
-export async function fixture(origin, library, pg = new PGlite()) {
+export async function fixture(origin, library, pg = new PGlite(), vision) {
   await pg.exec(schema);
   await pg.exec(await readFile(new URL("../../../database/migrations/002-wardrobe-order.sql", import.meta.url), "utf8"));
   const db = {
@@ -68,6 +68,7 @@ export async function fixture(origin, library, pg = new PGlite()) {
     },
     origin,
     library,
+    vision,
   );
   return { api, db, pg, sent, photos };
 }
