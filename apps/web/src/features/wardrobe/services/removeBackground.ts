@@ -1,10 +1,10 @@
 import { preparePhoto } from "./preparePhoto";
 
 // The model is loaded on demand and is cached by the browser where supported.
-export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 50): Promise<string> {
+export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 10): Promise<string> {
   const source = await preparePhoto(file);
   const { pipeline } = await import("@huggingface/transformers");
-  const segment = await pipeline("background-removal", "onnx-community/ormbg-ONNX", { dtype: "q8" });
+  const segment = await pipeline("background-removal", "onnx-community/BiRefNet_lite-ONNX", { dtype: "fp32", revision: "f82954f" });
   const result = await segment(source);
   const image = Array.isArray(result) ? result[0] : result;
   const transparent = image.toCanvas() as HTMLCanvasElement;
