@@ -5,6 +5,7 @@ import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
 import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
+import { removeBackground } from "../services/removeBackground";
 
 const styles = [
   "Công sở", "Tối giản", "Thanh lịch", "Cổ điển", "Nữ tính",
@@ -27,7 +28,27 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [photoSelected, setPhotoSelected] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [notice, setNotice] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [processedPhoto, setProcessedPhoto] = useState("");
+  const [useProcessed, setUseProcessed] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+
+  async function processPhoto() {
+    const photo = (form.current?.elements.namedItem("photo") as HTMLInputElement | null)?.files?.[0];
+    if (!photo || processing) return;
+    setProcessing(true);
+    setError("");
+    setProcessedPhoto("");
+    setUseProcessed(false);
+    try {
+      const result = await removeBackground(photo);
+      setProcessedPhoto(result);
+    } catch {
+      setError("Không xử lý được ảnh. Hãy kiểm tra kết nối tải mô hình hoặc dùng ảnh gốc.");
+    } finally {
+      setProcessing(false);
+    }
+  }
 
   async function analyze() {
     const current = form.current;
@@ -38,7 +59,7 @@ export function ItemDialog({ initial, close, save }: Props) {
     setNotice("");
     try {
       const result = await api<{ name: string; category: string; color: string; style: string }>("items/analyze-photo", {
-        image: await preparePhoto(photo), nonPersonal: true,
+        image: useProcessed && processedPhoto ? processedPhoto : await preparePhoto(photo), nonPersonal: true,
       });
       if (form.current !== current) return;
       const select = current.elements.namedItem("category") as HTMLSelectElement;
@@ -58,7 +79,7 @@ export function ItemDialog({ initial, close, save }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (analyzing || busy) return;
+    if (analyzing || busy || processing) return;
     const data = new FormData(event.currentTarget);
     const field = (key: string) => String(data.get(key) ?? "").trim();
     const photo = data.get("photo");
@@ -85,7 +106,7 @@ export function ItemDialog({ initial, close, save }: Props) {
           category: field("category") as Garment["category"],
           image:
             !initial && photo instanceof File && photo.size
-              ? await preparePhoto(photo)
+              ? (useProcessed && processedPhoto ? processedPhoto : await preparePhoto(photo))
               : online ? undefined : initial?.image,
         }))
       ) {
@@ -152,7 +173,7 @@ export function ItemDialog({ initial, close, save }: Props) {
       close={close}
     >
       <form ref={form} onSubmit={submit}>
-        <fieldset disabled={analyzing || busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "grid", gap: 12 }}>
+        <fieldset disabled={analyzing || busy || processing} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "grid", gap: 12 }}>
         <label>
           Tên món đồ
           <input
@@ -214,6 +235,8 @@ export function ItemDialog({ initial, close, save }: Props) {
                 onChange={(event) => {
                   setPhotoSelected(Boolean(event.target.files?.length));
                   setConfirmed(false);
+                  setProcessedPhoto("");
+                  setUseProcessed(false);
                   setNotice("");
                   setError("");
                 }}
@@ -224,6 +247,15 @@ export function ItemDialog({ initial, close, save }: Props) {
                 ? "Bạn có thể nhập tay hoặc dùng AI để gợi ý thông tin."
                 : "Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI."}
             </small>
+            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền trắng</button>
+            <small>Ảnh xử lý trên thiết bị. Lần đầu cần mạng để tải mô hình; hãy kiểm tra mép và chi tiết món đồ.</small>
+            {processedPhoto && <div>
+              <img src={processedPhoto} alt="Xem trước ảnh nền trắng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />
+              <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
+                Dùng ảnh nền trắng khi phân tích và lưu
+              </label>
+            </div>}
             {online && <>
               <small>AI dùng Gemini. Chỉ gửi ảnh mẫu hoặc ảnh sản phẩm không chứa người, thông tin cá nhân hay dữ liệu bí mật; Google có thể dùng dữ liệu gói miễn phí để cải thiện dịch vụ. Bật quyền phân tích ảnh trong Hồ sơ trước.</small>
               <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
@@ -237,13 +269,14 @@ export function ItemDialog({ initial, close, save }: Props) {
           </>
         )}
         </fieldset>
+        {processing && <p role="status">Đang tải mô hình và tách nền, vui lòng chờ...</p>}
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
         <footer>
           <button type="button" onClick={close}>
             Hủy
           </button>
-          <button className="primary" disabled={busy || analyzing}>
+          <button className="primary" disabled={busy || analyzing || processing}>
             Lưu món đồ
           </button>
         </footer>
