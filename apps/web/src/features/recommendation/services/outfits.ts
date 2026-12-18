@@ -127,6 +127,8 @@ export const eligible = (g: Garment) =>
   g.status === "Sẵn sàng" && !g.archived && !g.deletedAt && !g.blocked &&
   !!g.name.trim() && !!g.color.trim();
 export const keyOf = (look: Outfit) => JSON.stringify(look.map((i) => i.id));
+// Chỉ nhận diện cardigan theo tên; không suy đoán kiểu áo từ ảnh.
+const isCardigan = (item: Garment) => /\bcardigan\b/.test(normalize(item.name));
 const cues: Record<Occasion, string[]> = {
   "Đi làm": ["cong so", "hop", "thanh lich"],
   "Đi chơi": ["co ban", "toi gian", "nang dong"],
@@ -166,7 +168,7 @@ export function generate(
   const req = requirementsOf(input);
   const pool = items.filter((item) => eligible(item) &&
     !req.excludedCategories?.includes(item.categoryId ?? item.category));
-  const group = (type: string) => pool.filter((i) => i.category === type)
+  const group = (type: string, filter: (item: Garment) => boolean = () => true) => pool.filter((i) => i.category === type && filter(i))
     .sort((a, b) => {
       const bonus = (g: Candidate) => Number(matchesStyle(g, occasion)) + preference(g, signalId) +
         (req.favorite && g.favorite ? 2 : 0) + (req.personal ? preference(g, signalId) * 2 : 0);
@@ -180,6 +182,7 @@ export function generate(
     looks: [], reason: "Cần một váy liền hoặc một áo và một quần / váy phù hợp với bộ lọc.",
   };
   const coats = group("Áo khoác"), shoes = group("Giày"), bags = group("Túi");
+  const cardigans = group("Áo khoác", isCardigan);
   const missing = [
     ...(req.coat && !coats.length ? ["áo khoác"] : []),
     ...(req.shoes && !shoes.length ? ["giày"] : []),
@@ -189,7 +192,11 @@ export function generate(
     looks: [], reason: "Chưa có " + missing.join(", ") +
       " sẵn sàng. Hãy bỏ yêu cầu tương ứng hoặc cập nhật tủ đồ.",
   };
-  const candidates = bases.map((base, index) => {
+  const validBases = bases.filter((base) => !req.coat || base.length !== 1 || cardigans.length > 0);
+  if (!validBases.length) return {
+    looks: [], reason: "Chưa có áo cardigan sẵn sàng để phối với váy. Hãy bỏ yêu cầu thêm áo khoác hoặc thêm áo cardigan vào tủ.",
+  };
+  const candidates = validBases.map((base, index) => {
     const dress = base.length === 1;
     const parts = [...base];
     const pick = (choices: Garment[]) => {
@@ -206,7 +213,7 @@ export function generate(
       parts.push(rotated[0]);
     };
     if (!req.noCoat && (req.coat || ((occasion === "Đi làm" || occasion === "Dự tiệc") && (index + round) % 3 === 0)))
-      pick(coats);
+      pick(dress ? cardigans : coats);
     if (!req.noShoes) pick(shoes);
     if (!req.noBag && (req.bag || ((occasion !== "Đi chơi") !== (round % 2 === 1)))) pick(bags);
     const score = parts.reduce((sum, g) => sum + preference(g, signalId) +
@@ -228,6 +235,8 @@ export function replacements(items: Garment[], look: Outfit, target: Garment, re
     !(requirements.noShoes && normalize(i.category) === "giay") &&
     !(requirements.noBag && normalize(i.category) === "tui") &&
     !(requirements.noCoat && normalize(i.category) === "ao khoac") &&
+    !(normalize(i.category) === "ao khoac" && look.some((g) => normalize(g.category) === "vay lien") && !isCardigan(i)) &&
+    !(normalize(i.category) === "vay lien" && look.some((g) => normalize(g.category) === "ao khoac" && !isCardigan(g))) &&
     i.category === target.category && !look.some((g) => g.id === i.id));
 }
 export function explain(look: Outfit, occasion: Occasion, title: string = occasion) {

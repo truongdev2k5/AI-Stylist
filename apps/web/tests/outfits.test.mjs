@@ -32,6 +32,24 @@ const closet = [
   make("F", "Áo khoác"),
 ];
 
+test("Váy liền chỉ ghép cardigan, kể cả khi đổi món", () => {
+  const dress = make("dress", "Váy liền");
+  const cardigan = make("cardigan", "Áo khoác", { name: "Áo Cardigan len" });
+  const jean = make("jean", "Áo khoác", { name: "Áo khoác jean" });
+  const leather = make("leather", "Áo khoác", { name: "Áo khoác da" });
+  const items = [dress, cardigan, jean, leather];
+  for (const occasion of occasions) for (let round = 0; round < 5; round++) {
+    const result = generate(items, occasion, { coat: true }, round);
+    assert.ok(result.looks.length);
+    assert.ok(result.looks.every((look) => look.includes(cardigan) && !look.includes(jean) && !look.includes(leather)));
+    const noCoat = generate(items, occasion, { noCoat: true }, round);
+    assert.ok(noCoat.looks.every((look) => !look.some((g) => g.category === "Áo khoác")));
+  }
+  assert.ok(generate([dress, jean], "Đi làm", { coat: true }).reason.includes("cardigan"));
+  assert.ok(generate([dress, jean], "Đi làm", {}).looks.every((look) => !look.includes(jean)));
+  assert.deepEqual(replacements(items, [dress, cardigan], cardigan), []);
+});
+
 test("Typed exclusions override shoe selection and never include shoes", () => {
   const parsed = parseRequirements("không giày, không dùng túi");
   assert.deepEqual(parsed, { keys: ["noShoes", "noBag"], unknown: [] });
