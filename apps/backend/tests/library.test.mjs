@@ -47,9 +47,6 @@ test("library samples become private wardrobe items", async () => {
     assert.equal(updated.fromLibrary, true);
     assert.equal(updated.sourceLibraryId, sample.id);
     assert.equal(updated.image, originalImage);
-    assert.equal((await request("items", {
-      ...updated, image: "data:image/webp;base64," + image.toString("base64"),
-    }, cookie)).status, 400);
     assert.equal(photos.size, 1);
     const [count] = await db.tx((q) => q(
       "SELECT count(*)::int AS n FROM garment_images WHERE garment_id=$1", [updated.id],
@@ -62,5 +59,14 @@ test("library samples become private wardrobe items", async () => {
     const other = await request("auth/login", { email: "other-library@example.test", password: "example-test" });
     const otherCookie = other.headers.getSetCookie()[0].split(";")[0];
     assert.equal((await request(items[0].image.slice(5), null, otherCookie)).status, 404);
+    const replacement = await sharp({ create: { width: 4, height: 4, channels: 4, background: "#2288cc80" } }).png().toBuffer();
+    const change = { ...updated, image: "data:image/png;base64," + replacement.toString("base64") };
+    assert.equal((await request("items", change, otherCookie)).status, 409);
+    const replaced = await request("items", change, cookie);
+    assert.equal(replaced.status, 200);
+    const [newItem] = await replaced.json();
+    assert.notEqual(newItem.image, originalImage);
+    assert.equal((await request(newItem.image.slice(5), null, cookie)).status, 200);
+    assert.equal((await request(newItem.image.slice(5), null, otherCookie)).status, 404);
   } finally { await pg.close(); }
 });

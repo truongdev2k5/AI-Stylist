@@ -1,5 +1,9 @@
 # AI Stylist · Bản tích hợp thử nghiệm 16/12/2026
 
+# Tích hợp Camera 2D
+
+Xem [hướng dẫn Camera 2D và tách nền](docs/TICH-HOP-CAMERA-2D.md) để chạy phòng thử đồ và dịch vụ tách nền v1.0.
+
 Đọc [kết quả 10 điểm, cách cài đặt và giới hạn](AI-Stylist-Ra-soat-10-diem.md) trước khi chạy. Chế độ API dùng bản build riêng. Hướng dẫn V9.1 dưới đây dành cho demo.
 
 # AI Stylist V9.1

@@ -1,0 +1,43 @@
+# Camera 2D và tách nền
+
+## Chạy thử
+
+Tại thư mục gốc, dùng Node.js 24 trở lên.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Mở địa chỉ Vite hiển thị, vào **Phòng thử đồ**, chọn một áo và tùy chọn một quần từ tủ, rồi bật camera. Có sẵn 15 áo nam kiểm thử và một quần mẫu trong danh sách. Trình duyệt cần cấp quyền camera và chạy qua localhost hoặc HTTPS. Camera chỉ bật khi nhấn nút và dừng khi rời trang. MediaPipe cùng model và WASM được phục vụ từ dự án.
+
+Ảnh dùng cho thử đồ cần là ảnh chính diện với nền trong suốt. Ảnh mẫu dạng ô hoặc ảnh còn nền sẽ được báo lỗi. Để thay ảnh một món, mở món đồ, chọn Sửa, tải ảnh và xử lý rồi chọn dùng ảnh đã tách nền trước khi lưu. Có thể thử riêng một áo hoặc phối một áo với một quần. Quần được vẽ dưới gấu áo. Chưa triển khai che khuất bàn tay, mặt và nhiều lớp áo của luồng 6.
+
+## Tách nền v1.0 trên máy
+
+Chạy một lần trên Windows có Python 3.12 và Python Launcher.
+
+```powershell
+Set-Location tools/matting
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+.\.venv\Scripts\python.exe server.py
+```
+
+Giữ cửa sổ dịch vụ mở. Trong tủ đồ chọn tách nền v1.0 và loại trang phục cần giữ. Kết quả được xem trước và chỉ lưu khi chọn dùng ảnh đã xử lý. Dịch vụ chỉ lắng nghe trên 127.0.0.1:8765, xử lý lần lượt trên CPU và không lưu ảnh yêu cầu xuống đĩa. Lần cài đầu tải thư viện và trọng số khoảng 1,2 GB. Mô hình được nạp khi xử lý ảnh đầu tiên.
+
+Có thể dùng mô hình đã cài qua biến `STYLIST_MATTING_MODELS`, hoặc đặt riêng `STYLIST_MATTING_PARSER` và `STYLIST_MATTING_SAM` thành đường dẫn thư mục parser và tệp checkpoint. Nếu chạy giao diện từ một origin khác localhost, cấu hình danh sách origin chính xác, phân cách bằng dấu phẩy, qua `STYLIST_MATTING_ORIGINS` trước khi khởi động dịch vụ. Trình duyệt có thể yêu cầu quyền truy cập mạng cục bộ.
+
+Tùy chọn BiRefNet trong trình duyệt vẫn có sẵn và tải model theo nhu cầu. Đây là đường xử lý riêng với v1.0. Kiểm tra giấy phép các mô hình trước khi phân phối hoặc triển khai sản phẩm. Bộ phát hiện tùy chọn của CLI có metadata AGPL-3.0. Giấy phép SAM nằm trong tools/matting/vendor.
+
+## Kiểm thử
+
+```powershell
+npm.cmd run build
+npm.cmd test
+node apps/web/tests/tryon.mjs
+python -m unittest discover -s tools/matting -p test_server.py
+```
+
+Bài kiểm thử Chrome dùng camera giả lập và tự khởi động Vite trên cổng 5198. Để đánh giá độ bám theo người thực, cần bật camera thật và kiểm tra các tư thế. Tách nền không tái tạo chính xác phần trang phục bị che khuất. Kiểm tra viền và chi tiết ảnh trước khi lưu.
+
+Không có thay đổi schema hoặc migration cơ sở dữ liệu. Ảnh thay thế dùng cơ chế lưu ảnh hiện có và kiểm tra quyền sở hữu món đồ.

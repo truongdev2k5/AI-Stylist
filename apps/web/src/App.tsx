@@ -32,6 +32,7 @@ import {
   Sparkles,
   LayoutGrid,
   RotateCcw,
+  Camera,
 } from "lucide-react";
 import {
   inView,
@@ -42,13 +43,14 @@ import { wardrobe } from "./features/wardrobe/services/wardrobe";
 import { WardrobePage } from "./features/wardrobe/pages/WardrobePage";
 import { RecommendationPage } from "./features/recommendation/pages/RecommendationPage";
 import { Dialog } from "./shared/components/Dialog";
+import { TryOnPage } from "./features/tryon/TryOnPage";
 
 const views = {
   "Tủ đồ": LayoutGrid,
   "Yêu thích": Heart,
   "Kho lưu trữ": Archive,
 };
-type Page = "Hồ sơ" | View | "Phản hồi" | "Gợi ý hôm nay";
+type Page = "Hồ sơ" | View | "Phản hồi" | "Gợi ý hôm nay" | "Phòng thử đồ";
 type SidebarProps = {
   name: string;
   items: Garment[];
@@ -90,6 +92,10 @@ function Sidebar({
             </button>
           );
         })}
+        <button aria-pressed={view === "Phòng thử đồ"} onClick={() => navigate("Phòng thử đồ")}>
+          <Camera />
+          Phòng thử đồ
+        </button>
         <button
           aria-pressed={view === "Gợi ý hôm nay"}
           onClick={() => navigate("Gợi ý hôm nay")}
@@ -348,6 +354,11 @@ function Workspace({
             dispatch={dispatch}
             suggest={() => navigate("Gợi ý hôm nay")}
           />
+        ) : view === "Phòng thử đồ" ? (
+          <TryOnPage items={items.map((i) => ({
+            ...i,
+            category: catalog.category.find((c) => c.id === i.category)?.base ?? i.category,
+          }))} />
         ) : view === "Gợi ý hôm nay" ? (
           <RecommendationPage
             key={JSON.stringify(catalog)}

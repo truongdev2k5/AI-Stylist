@@ -163,8 +163,6 @@ export function createApi(
       const result = await run(
         c,
         async (q, a) => {
-          if (g.version && g.image?.startsWith("data:"))
-            fail(400, "Chỉ có thể tải ảnh khi thêm món đồ mới.");
           if (g.libraryId) {
             if (g.version || g.image || g.deletedAt || g.archived) fail(400, "Mẫu thư viện chỉ dùng khi thêm món mới.");
             const entry = (await library.list()).find((e) => e.id === g.libraryId);

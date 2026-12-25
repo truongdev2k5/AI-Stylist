@@ -1,5 +1,32 @@
 import { preparePhoto } from "./preparePhoto";
 
+export type MattingTarget = "upper" | "blazer" | "dress" | "pants";
+
+export async function removeBackgroundV1(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch("http://127.0.0.1:8765/matting?target=" + target, {
+      method: "POST", headers: { "Content-Type": "application/octet-stream" },
+      body: file, signal: AbortSignal.timeout(600000),
+    });
+  } catch {
+    throw Error("Chưa kết nối được dịch vụ tách nền v1.0. Hãy chạy tools/matting/server.py theo hướng dẫn dự án.");
+  }
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    throw Error(detail?.error ?? "Dịch vụ tách nền v1.0 gặp lỗi.");
+  }
+  const bitmap = await createImageBitmap(await response.blob());
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw Error("Không thể xử lý ảnh.");
+    ctx.drawImage(bitmap, 0, 0);
+    return await finishPhoto(canvas, brightness, sharpness, 0);
+  } finally { bitmap.close(); }
+}
+
 // The model is loaded on demand and is cached by the browser where supported.
 export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 10): Promise<string> {
   const source = await preparePhoto(file);
@@ -20,6 +47,10 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
   }
   const image = Array.isArray(result) ? result[0] : result;
   const transparent = image.toCanvas() as HTMLCanvasElement;
+  return finishPhoto(transparent, brightness, sharpness, cut);
+}
+
+async function finishPhoto(transparent: HTMLCanvasElement, brightness: number, sharpness: number, cut: number): Promise<string> {
   const layer = document.createElement("canvas");
   layer.width = transparent.width;
   layer.height = transparent.height;
@@ -51,11 +82,7 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
   canvas.width = canvas.height = Math.max(transparent.width, transparent.height);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Không thể tạo ảnh xem trước.");
-  const background = context.createLinearGradient(0, 0, 0, canvas.height);
-  background.addColorStop(0, "#f8f8f6");
-  background.addColorStop(1, "#ecece9");
-  context.fillStyle = background;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  // Keep the alpha channel for the Camera 2D overlay.
   context.drawImage(layer, (canvas.width - layer.width) / 2, (canvas.height - layer.height) / 2);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.88));
   if (!blob) throw new Error("Không thể tạo ảnh đã xử lý.");

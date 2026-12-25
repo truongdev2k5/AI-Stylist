@@ -5,7 +5,7 @@ import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
 import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
-import { removeBackground } from "../services/removeBackground";
+import { removeBackground, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
 
 const styles = [
   "Công sở", "Tối giản", "Thanh lịch", "Cổ điển", "Nữ tính",
@@ -34,6 +34,8 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [brightness, setBrightness] = useState(100);
   const [sharpness, setSharpness] = useState(0);
   const [cut, setCut] = useState(10);
+  const [mattingMode, setMattingMode] = useState<"v1" | "browser">("v1");
+  const [mattingTarget, setMattingTarget] = useState<MattingTarget>("upper");
   const form = useRef<HTMLFormElement>(null);
 
   async function processPhoto() {
@@ -44,7 +46,9 @@ export function ItemDialog({ initial, close, save }: Props) {
     setProcessedPhoto("");
     setUseProcessed(false);
     try {
-      const result = await removeBackground(photo, brightness, sharpness, cut);
+      const result = mattingMode === "v1"
+        ? await removeBackgroundV1(photo, mattingTarget, brightness, sharpness)
+        : await removeBackground(photo, brightness, sharpness, cut);
       setProcessedPhoto(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không xử lý được ảnh. Hãy thử lại hoặc dùng ảnh gốc.");
@@ -108,7 +112,7 @@ export function ItemDialog({ initial, close, save }: Props) {
           status: field("status") as Garment["status"],
           category: field("category") as Garment["category"],
           image:
-            !initial && photo instanceof File && photo.size
+            photo instanceof File && photo.size
               ? (useProcessed && processedPhoto ? processedPhoto : await preparePhoto(photo))
               : online ? undefined : initial?.image,
         }))
@@ -116,7 +120,10 @@ export function ItemDialog({ initial, close, save }: Props) {
         setError("Chưa lưu được. Kiểm tra dữ liệu và thử lại.");
         return;
       }
-      if (initial) setEditing(false);
+      if (initial) {
+        setEditing(false);
+        setPhotoSelected(false); setProcessedPhoto(""); setUseProcessed(false); setConfirmed(false);
+      }
     } catch (error) {
       setError(error instanceof Error ? error.message : "Không đọc được ảnh. Hãy chọn ảnh khác.");
     } finally {
@@ -227,7 +234,7 @@ export function ItemDialog({ initial, close, save }: Props) {
             {styles.map((style) => <option key={style} value={style}>{style}</option>)}
           </select>
         </label>
-        {!initial && (
+        {(
           <>
             <label>
               Ảnh (tùy chọn, tối đa 20 MB)
@@ -256,17 +263,29 @@ export function ItemDialog({ initial, close, save }: Props) {
             <label>Độ nét: {sharpness}%
               <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
             </label>
-            <label>Mức loại bỏ nền: {cut}%
-              <input type="range" min="0" max="90" step="5" value={cut} onChange={(e) => { setCut(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            <label>Cách tách nền
+              <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="v1">Tách nền v1.0 trên máy</option>
+                <option value="browser">BiRefNet trong trình duyệt</option>
+              </select>
             </label>
-            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền sáng và xử lý ảnh</button>
+            {mattingMode === "v1" && <label>Trang phục cần giữ
+              <select value={mattingTarget} onChange={e => { setMattingTarget(e.target.value as MattingTarget); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="upper">Áo</option><option value="blazer">Blazer</option>
+                <option value="dress">Váy liền</option><option value="pants">Quần</option>
+              </select>
+            </label>}
+            {mattingMode === "browser" && <label>Mức loại bỏ nền: {cut}%
+              <input type="range" min="0" max="90" step="5" value={cut} onChange={(e) => { setCut(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>}
+            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền và xử lý ảnh</button>
             <small>Điều chỉnh rồi nhấn xử lý lại. Tăng mức loại bỏ nền nếu còn nền cũ; giảm nếu mép trang phục bị mất. Kiểm tra lại màu sắc và chi tiết trước khi lưu.</small>
-            <small>Ảnh xử lý trên thiết bị. Lần đầu tải mô hình khoảng 224 MB; hãy kiểm tra mép và chi tiết món đồ.</small>
+            <small>{mattingMode === "v1" ? "Chạy dịch vụ trong tools/matting trước khi dùng. Xem hướng dẫn tích hợp trong README." : "Lần đầu tải mô hình khoảng 224 MB."} Kiểm tra mép và chi tiết món đồ trước khi lưu.</small>
             {processedPhoto && <div>
-              <img src={processedPhoto} alt="Xem trước ảnh nền sáng" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain" }} />
+              <img src={processedPhoto} alt="Xem trước ảnh đã tách nền" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain", background: "#e8e8e8" }} />
               <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
-                Dùng ảnh nền sáng khi phân tích và lưu
+                Dùng ảnh đã tách nền khi phân tích và lưu
               </label>
             </div>}
             {online && <>

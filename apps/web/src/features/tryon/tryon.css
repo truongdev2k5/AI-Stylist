@@ -1,0 +1,10 @@
+.tryon-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.tryon-controls { display: grid; gap: 14px; }
+.tryon-controls label { display: grid; gap: 6px; }
+.tryon-controls .tryon-check { display: flex; align-items: center; gap: 8px; }
+.tryon-controls p { margin: 0; }
+.tryon-stage { min-width: 0; }
+.tryon-frame { position: relative; overflow: hidden; border-radius: 12px; background: #202a36; }
+.tryon-frame video { display: block; width: 100%; min-height: 180px; }
+.tryon-frame .pose-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 850px) { .tryon-layout { grid-template-columns: 1fr; } }
