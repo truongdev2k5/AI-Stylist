@@ -6,6 +6,7 @@ import { Dialog } from "../../../shared/components/Dialog";
 import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
 import { removeBackground, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
+import { analyzeLocal } from "../services/analyzeLocal";
 
 const styles = [
   "Công sở", "Tối giản", "Thanh lịch", "Cổ điển", "Nữ tính",
@@ -38,11 +39,35 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [mattingTarget, setMattingTarget] = useState<MattingTarget>("upper");
   const form = useRef<HTMLFormElement>(null);
 
+  async function fillLocalSuggestions(image: string) {
+    const current = form.current;
+    if (!current) return;
+    setAnalyzing(true);
+    try {
+      const result = await analyzeLocal(image, mattingTarget);
+      if (form.current !== current) return;
+      const select = current.elements.namedItem("category") as HTMLSelectElement;
+      const match = category.find((entry) => entry.active && entry.base === result.category);
+      if (!initial && match && Array.from(select.options).some((option) => option.value === match.id))
+        select.value = match.id;
+      for (const key of ["name", "color", "style"] as const) {
+        const field = current.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement;
+        if (!field.value && result[key]) field.value = result[key];
+      }
+      setNotice("Đã tách nền và điền gợi ý trên máy. Kiểm tra thông tin trước khi lưu.");
+    } catch (e) {
+      setNotice("Đã tách nền. " + (e instanceof Error ? e.message : "Không phân tích được ảnh.") + " Bạn vẫn có thể nhập thông tin thủ công.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   async function processPhoto() {
     const photo = (form.current?.elements.namedItem("photo") as HTMLInputElement | null)?.files?.[0];
     if (!photo || processing) return;
     setProcessing(true);
     setError("");
+    setNotice("");
     setProcessedPhoto("");
     setUseProcessed(false);
     try {
@@ -50,6 +75,8 @@ export function ItemDialog({ initial, close, save }: Props) {
         ? await removeBackgroundV1(photo, mattingTarget, brightness, sharpness)
         : await removeBackground(photo, brightness, sharpness, cut);
       setProcessedPhoto(result);
+      setUseProcessed(true);
+      await fillLocalSuggestions(result);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không xử lý được ảnh. Hãy thử lại hoặc dùng ảnh gốc.");
     } finally {
@@ -184,6 +211,70 @@ export function ItemDialog({ initial, close, save }: Props) {
     >
       <form ref={form} onSubmit={submit}>
         <fieldset disabled={analyzing || busy || processing} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "grid", gap: 12 }}>
+        {(
+          <>
+            <label>
+              Ảnh (tùy chọn, tối đa 20 MB)
+              <input
+                name="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => {
+                  setPhotoSelected(Boolean(event.target.files?.length));
+                  setConfirmed(false);
+                  setProcessedPhoto("");
+                  setUseProcessed(false);
+                  setNotice("");
+                  setError("");
+                }}
+              />
+            </label>
+            <details>
+              <summary>Tùy chỉnh xử lý ảnh</summary>
+              <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
+            <label>Độ sáng: {brightness}%
+              <input type="range" min="80" max="150" step="5" value={brightness} onChange={(e) => { setBrightness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>
+            <label>Độ nét: {sharpness}%
+              <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>
+            <label>Cách tách nền
+              <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="v1">Tách nền v1.0 trên máy</option>
+                <option value="browser">BiRefNet trong trình duyệt</option>
+              </select>
+            </label>
+            {mattingMode === "v1" && <label>Trang phục cần giữ
+              <select value={mattingTarget} onChange={e => { setMattingTarget(e.target.value as MattingTarget); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="upper">Áo</option><option value="blazer">Blazer</option>
+                <option value="dress">Váy liền</option><option value="pants">Quần</option>
+              </select>
+            </label>}
+            {mattingMode === "browser" && <label>Mức loại bỏ nền: {cut}%
+              <input type="range" min="0" max="90" step="5" value={cut} onChange={(e) => { setCut(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
+            </label>}
+              </div>
+            </details>
+            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền và xử lý ảnh</button>
+            {processedPhoto && <div>
+              <img src={processedPhoto} alt="Xem trước ảnh đã tách nền" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain", background: "#e8e8e8" }} />
+              <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
+                Dùng ảnh đã tách nền khi phân tích và lưu
+              </label>
+            </div>}
+            {online && <>
+              <small>AI dùng Gemini. Chỉ gửi ảnh mẫu hoặc ảnh sản phẩm không chứa người, thông tin cá nhân hay dữ liệu bí mật; Google có thể dùng dữ liệu gói miễn phí để cải thiện dịch vụ. Bật quyền phân tích ảnh trong Hồ sơ trước.</small>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <input type="checkbox" checked={confirmed} disabled={!photoSelected} style={{ width: "auto", minHeight: 0, marginTop: 3 }} onChange={(event) => setConfirmed(event.target.checked)} />
+                <span>Tôi xác nhận ảnh đáp ứng điều kiện trên và đồng ý gửi ảnh này tới Gemini.</span>
+              </label>
+              <button type="button" className="primary" disabled={!photoSelected || !confirmed || analyzing || busy} onClick={analyze}>
+                {analyzing ? "Đang phân tích ảnh..." : "Phân tích ảnh bằng AI"}
+              </button>
+            </>}
+          </>
+        )}
         <label>
           Tên món đồ
           <input
@@ -234,74 +325,8 @@ export function ItemDialog({ initial, close, save }: Props) {
             {styles.map((style) => <option key={style} value={style}>{style}</option>)}
           </select>
         </label>
-        {(
-          <>
-            <label>
-              Ảnh (tùy chọn, tối đa 20 MB)
-              <input
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => {
-                  setPhotoSelected(Boolean(event.target.files?.length));
-                  setConfirmed(false);
-                  setProcessedPhoto("");
-                  setUseProcessed(false);
-                  setNotice("");
-                  setError("");
-                }}
-              />
-            </label>
-            <small>
-              Ảnh lớn được tự động nén xuống tối đa 1 MB trước khi lưu. {online
-                ? "Bạn có thể nhập tay hoặc dùng AI để gợi ý thông tin."
-                : "Chỉ lưu trên trình duyệt này. Ảnh chưa được phân tích bằng AI."}
-            </small>
-            <label>Độ sáng: {brightness}%
-              <input type="range" min="80" max="150" step="5" value={brightness} onChange={(e) => { setBrightness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
-            </label>
-            <label>Độ nét: {sharpness}%
-              <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
-            </label>
-            <label>Cách tách nền
-              <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
-                <option value="v1">Tách nền v1.0 trên máy</option>
-                <option value="browser">BiRefNet trong trình duyệt</option>
-              </select>
-            </label>
-            {mattingMode === "v1" && <label>Trang phục cần giữ
-              <select value={mattingTarget} onChange={e => { setMattingTarget(e.target.value as MattingTarget); setProcessedPhoto(""); setUseProcessed(false); }}>
-                <option value="upper">Áo</option><option value="blazer">Blazer</option>
-                <option value="dress">Váy liền</option><option value="pants">Quần</option>
-              </select>
-            </label>}
-            {mattingMode === "browser" && <label>Mức loại bỏ nền: {cut}%
-              <input type="range" min="0" max="90" step="5" value={cut} onChange={(e) => { setCut(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
-            </label>}
-            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền và xử lý ảnh</button>
-            <small>Điều chỉnh rồi nhấn xử lý lại. Tăng mức loại bỏ nền nếu còn nền cũ; giảm nếu mép trang phục bị mất. Kiểm tra lại màu sắc và chi tiết trước khi lưu.</small>
-            <small>{mattingMode === "v1" ? "Chạy dịch vụ trong tools/matting trước khi dùng. Xem hướng dẫn tích hợp trong README." : "Lần đầu tải mô hình khoảng 224 MB."} Kiểm tra mép và chi tiết món đồ trước khi lưu.</small>
-            {processedPhoto && <div>
-              <img src={processedPhoto} alt="Xem trước ảnh đã tách nền" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain", background: "#e8e8e8" }} />
-              <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
-                Dùng ảnh đã tách nền khi phân tích và lưu
-              </label>
-            </div>}
-            {online && <>
-              <small>AI dùng Gemini. Chỉ gửi ảnh mẫu hoặc ảnh sản phẩm không chứa người, thông tin cá nhân hay dữ liệu bí mật; Google có thể dùng dữ liệu gói miễn phí để cải thiện dịch vụ. Bật quyền phân tích ảnh trong Hồ sơ trước.</small>
-              <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <input type="checkbox" checked={confirmed} disabled={!photoSelected} style={{ width: "auto", minHeight: 0, marginTop: 3 }} onChange={(event) => setConfirmed(event.target.checked)} />
-                <span>Tôi xác nhận ảnh đáp ứng điều kiện trên và đồng ý gửi ảnh này tới Gemini.</span>
-              </label>
-              <button type="button" className="primary" disabled={!photoSelected || !confirmed || analyzing || busy} onClick={analyze}>
-                {analyzing ? "Đang phân tích ảnh..." : "Phân tích ảnh bằng AI"}
-              </button>
-            </>}
-          </>
-        )}
         </fieldset>
-        {processing && <p role="status">Đang tải mô hình và tách nền, vui lòng chờ...</p>}
+            {processing && <p role="status">{analyzing ? "Đang phân tích trang phục trên máy..." : "Đang tải mô hình và tách nền, vui lòng chờ..."}</p>}
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
         <footer>
