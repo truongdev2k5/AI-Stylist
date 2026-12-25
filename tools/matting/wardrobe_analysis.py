@@ -23,11 +23,61 @@ LABELS = {
     "sling_dress": ("Váy liền", "Váy hai dây"),
 }
 FALLBACK = {
+    "auto": ("Áo", "Áo"),
     "upper": ("Áo", "Áo"),
     "blazer": ("Áo khoác", "Áo khoác"),
     "dress": ("Váy liền", "Váy liền"),
+    "skirt": ("Quần / váy", "Chân váy"),
     "pants": ("Quần / váy", "Quần"),
 }
+
+TARGETS = {
+    "short_sleeve_top": "upper", "long_sleeve_top": "upper", "vest": "upper", "sling": "upper",
+    "short_sleeve_outwear": "blazer", "long_sleeve_outwear": "blazer",
+    "shorts": "pants", "trousers": "pants", "skirt": "skirt",
+    "short_sleeve_dress": "dress", "long_sleeve_dress": "dress",
+    "vest_dress": "dress", "sling_dress": "dress",
+}
+
+
+def detect_label(image):
+    from PIL import Image
+    global detector_ready
+    import onnxruntime as ort
+    import instance_helpers as detector
+    if not detector_ready:
+        folder = Path(os.environ.get("STYLIST_MATTING_MODELS", ROOT / "models"))
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        detector.session = ort.InferenceSession(str(folder / "best.onnx"), sess_options=options, providers=["CPUExecutionProvider"])
+        detector.inp = detector.session.get_inputs()[0]
+        detector.height, detector.width = detector.inp.shape[2:4]
+        detector.names = ast.literal_eval(detector.session.get_modelmeta().custom_metadata_map["names"])
+        detector_ready = True
+    rgba = image.convert("RGBA")
+    background = Image.new("RGBA", rgba.size, (210, 210, 210, 255))
+    background.alpha_composite(rgba)
+    rgb = background.convert("RGB")
+    rgb.thumbnail((1200, 1200))
+    for _, score, cls, _ in detector.predict(rgb):
+        label = detector.names.get(cls) if isinstance(detector.names, dict) else detector.names[cls]
+        if score >= .30 and label in LABELS:
+            yield label
+
+
+def detect_target(data):
+    from PIL import Image, ImageOps
+    with Image.open(io.BytesIO(data)) as source:
+        if source.width * source.height > 24_000_000:
+            raise ValueError("Ảnh vượt quá 24 triệu pixel.")
+        image = ImageOps.exif_transpose(source)
+        try:
+            label = next(detect_label(image), None)
+        except Exception as exc:
+            raise ValueError("Chưa nhận diện được loại đồ. Hãy chọn loại trong Tùy chỉnh xử lý ảnh.") from exc
+    if not label:
+        raise ValueError("Chưa nhận diện được loại đồ. Hãy chọn loại trong Tùy chỉnh xử lý ảnh.")
+    return TARGETS[label]
 
 
 def dominant_color(rgba):
@@ -65,7 +115,6 @@ def dominant_color(rgba):
 
 def analyze_image(data, target):
     from PIL import Image, ImageOps
-    global detector_ready
     with Image.open(io.BytesIO(data)) as source:
         if source.width * source.height > 24_000_000:
             raise ValueError("Ảnh vượt quá 24 triệu pixel.")
@@ -74,26 +123,16 @@ def analyze_image(data, target):
     category, name = FALLBACK[target]
     # A generic suggestion remains useful when the detector cannot identify a garment.
     try:
-        import onnxruntime as ort
-        import instance_helpers as detector
-        if not detector_ready:
-            folder = Path(os.environ.get("STYLIST_MATTING_MODELS", ROOT / "models"))
-            options = ort.SessionOptions()
-            options.intra_op_num_threads = 2
-            detector.session = ort.InferenceSession(str(folder / "best.onnx"), sess_options=options, providers=["CPUExecutionProvider"])
-            detector.inp = detector.session.get_inputs()[0]
-            detector.height, detector.width = detector.inp.shape[2:4]
-            detector.names = ast.literal_eval(detector.session.get_modelmeta().custom_metadata_map["names"])
-            detector_ready = True
-        background = Image.new("RGBA", image.size, (210, 210, 210, 255))
-        background.alpha_composite(image)
-        rgb = background.convert("RGB")
-        rgb.thumbnail((1200, 1200))
-        detections = detector.predict(rgb)
-        for _, score, cls, _ in detections:
-            label = detector.names.get(cls) if isinstance(detector.names, dict) else detector.names[cls]
-            if score >= .30 and label in LABELS:
+        for label in detect_label(image):
+            if label in LABELS:
                 detected_category, detected_name = LABELS[label]
+                if target == "auto":
+                    category, name = detected_category, detected_name
+                    break
+                if target == "skirt" and label != "skirt":
+                    continue
+                if target == "pants" and label not in ("shorts", "trousers"):
+                    continue
                 # Explicit target selections take precedence over conflicting detections.
                 if (target == "upper" and detected_category in ("Áo", "Áo khoác")) or detected_category == category:
                     category, name = detected_category, detected_name

@@ -2,10 +2,18 @@ import io
 import unittest
 from unittest.mock import patch
 from PIL import Image
-from wardrobe_analysis import analyze_image, dominant_color
+from wardrobe_analysis import analyze_image, dominant_color, detect_target
 
 
 class AnalysisTests(unittest.TestCase):
+    def test_auto_target_distinguishes_skirt_and_dress(self):
+        image = Image.new("RGB", (40, 40), "white")
+        data = io.BytesIO()
+        image.save(data, "PNG")
+        for label, target in [("skirt", "skirt"), ("long_sleeve_dress", "dress"), ("trousers", "pants")]:
+            with patch("wardrobe_analysis.detect_label", return_value=iter([label])):
+                self.assertEqual(detect_target(data.getvalue()), target)
+
     def test_transparency_does_not_count_as_black(self):
         image = Image.new("RGBA", (100, 100))
         image.paste((240, 240, 240, 255), (30, 30, 70, 70))

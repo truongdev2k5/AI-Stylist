@@ -22,6 +22,8 @@ export type Garment = {
   status: (typeof states)[number];
   version?: number;
   image?: string;
+  /** Transparent image prepared for the camera, stored separately from the wardrobe photo. */
+  tryOnImage?: string;
   tile?: number;
   favorite?: boolean;
   archived?: boolean;

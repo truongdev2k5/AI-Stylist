@@ -1,5 +1,5 @@
-import atlas from "../../assets/images/wardrobe.png";
-import type { Garment } from "../wardrobe/types/garment";
+import atlas from "../../../assets/images/wardrobe.png";
+import type { Garment } from "../types/garment";
 
 export async function wardrobeImage(item: Garment): Promise<Blob> {
   if (item.image) {

@@ -80,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(403, "Nguồn yêu cầu không được phép.")
         url = urlsplit(self.path)
         target = parse_qs(url.query).get("target", ["upper"])[0]
-        if url.path not in ("/matting", "/analyze") or target not in ("upper", "blazer", "dress", "pants"):
+        if url.path not in ("/matting", "/analyze") or target not in ("auto", "upper", "blazer", "dress", "skirt", "pants"):
             return self.error(400, "Loại trang phục không hợp lệ.")
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -97,6 +97,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = analyze_image(data, target)
                 self.reply(200, json.dumps(result, ensure_ascii=False).encode("utf-8"))
             else:
+                if target == "auto":
+                    from wardrobe_analysis import detect_target
+                    target = detect_target(data)
                 self.reply(200, process_image(data, target), "image/png")
         except Exception as exc:
             self.error(422, str(exc))

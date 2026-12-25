@@ -297,6 +297,15 @@ function Workspace({
   const [items, setItems] = useState(
     () => initialData?.items ?? wardrobe.load(session.id),
   );
+  const [wardrobeReady, setWardrobeReady] = useState(online || !!initialData);
+  useEffect(() => {
+    if (online || initialData) return;
+    let cancelled = false;
+    wardrobe.loadStored(session.id).then(stored => {
+      if (!cancelled) { setItems(stored); setWardrobeReady(true); }
+    });
+    return () => { cancelled = true; };
+  }, [session.id, initialData]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const catalog = useCatalog();
@@ -322,7 +331,7 @@ function Workspace({
       }
     }
     try {
-      wardrobe.save(next, session.id);
+      await wardrobe.save(next, session.id);
       setItems(next);
       setWarning("");
     } catch {
@@ -333,6 +342,7 @@ function Workspace({
     }
     return true;
   }
+  if (!wardrobeReady) return <p role="status">Đang mở tủ đồ…</p>;
   return (
     <div className="shell">
       <Sidebar
@@ -358,10 +368,7 @@ function Workspace({
             suggest={() => navigate("Gợi ý hôm nay")}
           />
         ) : view === "Phòng thử đồ" ? (
-          <TryOnPage openWardrobe={() => navigate("Tủ đồ")} saveImage={async (id, image) => {
-            if (!itemsRef.current.some(i => i.id === id)) return false;
-            return commit(itemsRef.current.map(i => i.id === id ? { ...i, image } : i));
-          }} items={items.map((i) => ({
+          <TryOnPage openWardrobe={() => navigate("Tủ đồ")} items={items.map((i) => ({
             ...i,
             category: catalog.category.find((c) => c.id === i.category)?.base ?? i.category,
           }))} />

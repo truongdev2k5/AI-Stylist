@@ -17,11 +17,10 @@ import matting_core as core
 import instance_helpers as instances
 
 def semantic_mask(img, processor, model, sam, target):
-    cls={'upper':3,'blazer':3,'dress':4,'pants':6}[target]
+    cls={'upper':3,'blazer':3,'dress':4,'skirt':5,'pants':6}[target]
     logits=model(**processor(images=img,return_tensors='pt')).logits
     p=logits.softmax(1)
     selected=p[:,cls:cls+1]
-    if cls==4: selected=selected+p[:,7:8]
     prob=torch.nn.functional.interpolate(selected,size=(img.height,img.width),mode='bilinear',align_corners=False)[0,0].numpy()
     mask=prob>(.42 if target=='pants' else .38)
     labels,n=ndi.label(mask);sizes=np.bincount(labels.ravel());sizes[0]=0
@@ -59,7 +58,7 @@ def main():
     p.add_argument('images',nargs='+',type=Path)
     p.add_argument('--output',type=Path,default=Path('ket-qua'))
     p.add_argument('--models-dir',type=Path,default=ROOT/'models')
-    p.add_argument('--target',choices=['auto','upper','blazer','dress','pants'],default='auto')
+    p.add_argument('--target',choices=['auto','upper','blazer','dress','skirt','pants'],default='auto')
     p.add_argument('--preview',action='store_true')
     p.add_argument('--pale-crochet',action='store_true',help='Lọc nền ấm thử nghiệm cho len móc sáng màu')
     args=p.parse_args();args.output.mkdir(parents=True,exist_ok=True)

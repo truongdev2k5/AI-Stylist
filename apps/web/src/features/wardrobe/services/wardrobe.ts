@@ -79,6 +79,28 @@ const seed: Garment[] = [
   },
 ];
 const key = "ai-stylist.demo.wardrobe.v1";
+function openStore(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("ai-stylist-wardrobe", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("workspaces");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(Error("Kho ảnh đang bị khóa."));
+  });
+}
+
+async function readStored(id: string): Promise<Garment[] | undefined> {
+  const db = await openStore();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("workspaces", "readonly");
+      const request = tx.objectStore("workspaces").get(id);
+      request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : undefined);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { db.close(); }
+}
+
 export const wardrobe = {
   load(id: string): Garment[] {
     try {
@@ -91,8 +113,26 @@ export const wardrobe = {
     }
     return seed;
   },
-  save(items: Garment[], id: string) {
-    localStorage.setItem(scopedKey(key, id), JSON.stringify(items));
+  async loadStored(id: string): Promise<Garment[]> {
+    if (typeof indexedDB === "undefined") return this.load(id);
+    try { return await readStored(id) ?? this.load(id); }
+    catch { return this.load(id); }
+  },
+  async save(items: Garment[], id: string) {
+    if (typeof indexedDB === "undefined") {
+      localStorage.setItem(scopedKey(key, id), JSON.stringify(items));
+      return;
+    }
+    const db = await openStore();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("workspaces", "readwrite");
+        tx.objectStore("workspaces").put(items, id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? Error("Không lưu được tủ đồ."));
+      });
+    } finally { db.close(); }
   },
   defaults: () => seed,
 };

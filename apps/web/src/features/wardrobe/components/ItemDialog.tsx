@@ -7,11 +7,19 @@ import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
 import { removeBackground, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
 import { analyzeLocal } from "../services/analyzeLocal";
+import { wardrobeImage } from "../services/wardrobeImage";
 
 const styles = [
   "Công sở", "Tối giản", "Thanh lịch", "Cổ điển", "Nữ tính",
   "Trẻ trung", "Năng động", "Cá tính", "Đường phố", "Thể thao",
 ];
+
+function targetFor(base?: string, name = ""): MattingTarget {
+  if (base === "Váy liền") return "dress";
+  if (base === "Áo khoác") return "blazer";
+  if (base === "Quần / váy") return /váy|skirt/i.test(name) ? "skirt" : "pants";
+  return "upper";
+}
 
 type Props = {
   initial?: Garment;
@@ -36,7 +44,8 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [sharpness, setSharpness] = useState(0);
   const [cut, setCut] = useState(10);
   const [mattingMode, setMattingMode] = useState<"v1" | "browser">("v1");
-  const [mattingTarget, setMattingTarget] = useState<MattingTarget>("upper");
+  const [mattingTarget, setMattingTarget] = useState<MattingTarget>(() =>
+    initial ? targetFor(category.find(entry => entry.id === initial.category)?.base, initial.name) : "auto");
   const form = useRef<HTMLFormElement>(null);
 
   async function fillLocalSuggestions(image: string) {
@@ -63,14 +72,19 @@ export function ItemDialog({ initial, close, save }: Props) {
   }
 
   async function processPhoto() {
-    const photo = (form.current?.elements.namedItem("photo") as HTMLInputElement | null)?.files?.[0];
-    if (!photo || processing) return;
+    let photo = (form.current?.elements.namedItem("photo") as HTMLInputElement | null)?.files?.[0];
+    if ((!photo && !initial) || processing) return;
     setProcessing(true);
     setError("");
     setNotice("");
     setProcessedPhoto("");
     setUseProcessed(false);
     try {
+      if (!photo && initial) {
+        const blob = await wardrobeImage(initial);
+        photo = new File([blob], "wardrobe-image", { type: blob.type });
+      }
+      if (!photo) return;
       const result = mattingMode === "v1"
         ? await removeBackgroundV1(photo, mattingTarget, brightness, sharpness)
         : await removeBackground(photo, brightness, sharpness, cut);
@@ -140,8 +154,11 @@ export function ItemDialog({ initial, close, save }: Props) {
           category: field("category") as Garment["category"],
           image:
             photo instanceof File && photo.size
-              ? (useProcessed && processedPhoto ? processedPhoto : await preparePhoto(photo))
+              ? await preparePhoto(photo)
               : online ? undefined : initial?.image,
+          tryOnImage: processedPhoto && useProcessed
+            ? processedPhoto
+            : photo instanceof File && photo.size ? undefined : initial?.tryOnImage,
         }))
       ) {
         setError("Chưa lưu được. Kiểm tra dữ liệu và thử lại.");
@@ -246,8 +263,9 @@ export function ItemDialog({ initial, close, save }: Props) {
             </label>
             {mattingMode === "v1" && <label>Trang phục cần giữ
               <select value={mattingTarget} onChange={e => { setMattingTarget(e.target.value as MattingTarget); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="auto">Tự nhận diện</option>
                 <option value="upper">Áo</option><option value="blazer">Blazer</option>
-                <option value="dress">Váy liền</option><option value="pants">Quần</option>
+                <option value="dress">Váy liền</option><option value="skirt">Chân váy</option><option value="pants">Quần</option>
               </select>
             </label>}
             {mattingMode === "browser" && <label>Mức loại bỏ nền: {cut}%
@@ -255,13 +273,10 @@ export function ItemDialog({ initial, close, save }: Props) {
             </label>}
               </div>
             </details>
-            <button type="button" disabled={!photoSelected} onClick={processPhoto}>Tách nền và xử lý ảnh</button>
+            <button type="button" disabled={!photoSelected && !initial} onClick={processPhoto}>Tách nền và xử lý ảnh</button>
             {processedPhoto && <div>
               <img src={processedPhoto} alt="Xem trước ảnh đã tách nền" style={{ maxWidth: "100%", maxHeight: 240, objectFit: "contain", background: "#e8e8e8" }} />
-              <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <input type="checkbox" checked={useProcessed} style={{ width: "auto", minHeight: 0 }} onChange={(e) => setUseProcessed(e.target.checked)} />
-                Dùng ảnh đã tách nền khi phân tích và lưu
-              </label>
+              <small>Ảnh gốc sẽ lưu trong tủ. Ảnh trong suốt sẽ lưu riêng để thử trên camera.</small>
             </div>}
             {online && <>
               <small>AI dùng Gemini. Chỉ gửi ảnh mẫu hoặc ảnh sản phẩm không chứa người, thông tin cá nhân hay dữ liệu bí mật; Google có thể dùng dữ liệu gói miễn phí để cải thiện dịch vụ. Bật quyền phân tích ảnh trong Hồ sơ trước.</small>
@@ -287,7 +302,11 @@ export function ItemDialog({ initial, close, save }: Props) {
         </label>
         <label>
           Nhóm đồ
-          <select required name="category" defaultValue={initial?.category}>
+          <select required name="category" defaultValue={initial?.category} onChange={event => {
+            const base = category.find(entry => entry.id === event.target.value)?.base;
+            const name = (form.current?.elements.namedItem("name") as HTMLInputElement | null)?.value ?? "";
+            setMattingTarget(targetFor(base, name));
+          }}>
             {category
               .filter((e) => e.active || e.id === initial?.category)
               .map((e) => (

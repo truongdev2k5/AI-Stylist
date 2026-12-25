@@ -34,7 +34,20 @@ try {
   }
   assert.equal(await dialog.getByLabel("Tên món đồ").inputValue(), "Áo dài tay trắng");
   assert.equal(await dialog.getByLabel("Màu sắc").inputValue(), "Trắng");
-  assert.equal(await dialog.getByRole("checkbox", { name: /Dùng ảnh đã tách nền/ }).isChecked(), true);
+  await dialog.getByText(/Ảnh gốc sẽ lưu trong tủ/).waitFor();
+  await dialog.getByRole("button", { name: "Lưu món đồ" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  const saved = await page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open("ai-stylist-wardrobe");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, request = db.transaction("workspaces").objectStore("workspaces").getAll();
+      request.onsuccess = () => { resolve(request.result.flat().find(item => item.name === "Áo dài tay trắng")); db.close(); };
+      request.onerror = () => reject(request.error);
+    };
+  }));
+  assert.ok(saved?.image?.startsWith("data:image/"));
+  assert.ok(saved?.tryOnImage?.startsWith("data:image/"));
   console.log("PASS — local autofill and collapsed image settings");
 } finally {
   await browser?.close();

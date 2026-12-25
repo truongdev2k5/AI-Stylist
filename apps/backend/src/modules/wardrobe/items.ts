@@ -13,6 +13,7 @@ export const garment = z.object({
   archived: z.boolean().optional(),
   deletedAt: z.string().datetime().optional(),
   image: z.string().optional(),
+  tryOnImage: z.string().optional(),
   libraryId: z.string().max(40).optional(),
 });
 export async function checkLibraryDuplicate(q: Query, owner: string, libraryId: string) {
@@ -27,7 +28,10 @@ export async function checkLibraryDuplicate(q: Query, owner: string, libraryId: 
 }
 export async function items(q: Query, owner: string) {
   const data = await q(
-    `SELECT g.*, (SELECT image_id FROM garment_images i WHERE i.garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC LIMIT 1) photo
+    `SELECT g.*, (SELECT image_id FROM garment_images i WHERE i.garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC, image_id DESC LIMIT 1) photo,
+ (SELECT image_id FROM garment_images i WHERE i.garment_id=g.garment_id AND purpose='tryon'
+  AND uploaded_at >= coalesce((SELECT max(uploaded_at) FROM garment_images w WHERE w.garment_id=g.garment_id AND w.purpose='wardrobe'), '-infinity'::timestamptz)
+  ORDER BY uploaded_at DESC, image_id DESC LIMIT 1) tryon_photo
  FROM garments g WHERE g.account_id=$1 AND g.deleted_at IS NULL
  ORDER BY g.created_at DESC, g.garment_id DESC`,
     [owner],
@@ -51,6 +55,7 @@ export async function items(q: Query, owner: string) {
           ? state
           : states[3],
       image: r.photo ? "/api/photos/" + r.photo : undefined,
+      tryOnImage: r.tryon_photo ? "/api/photos/" + r.tryon_photo : undefined,
     };
   });
 }
@@ -59,6 +64,7 @@ export async function save(
   owner: string,
   g: z.infer<typeof garment>,
   photo?: string,
+  tryOnPhoto?: string,
 ) {
   const attributes = JSON.stringify({
     style: g.style,
@@ -96,6 +102,11 @@ export async function save(
     await q(
       "INSERT INTO garment_images(garment_id,storage_key,purpose,analysis_status) VALUES($1,$2,'wardrobe','skipped')",
       [g.id, photo],
+    );
+  if (tryOnPhoto)
+    await q(
+      "INSERT INTO garment_images(garment_id,storage_key,purpose,analysis_status) VALUES($1,$2,'tryon','ready')",
+      [g.id, tryOnPhoto],
     );
   return items(q, owner);
 }

@@ -1,6 +1,6 @@
 import { preparePhoto } from "./preparePhoto";
 
-export type MattingTarget = "upper" | "blazer" | "dress" | "pants";
+export type MattingTarget = "auto" | "upper" | "blazer" | "dress" | "skirt" | "pants";
 
 export async function removeBackgroundV1(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
   let response: Response;

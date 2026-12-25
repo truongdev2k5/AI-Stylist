@@ -44,7 +44,8 @@ export function createApi(
       fail(403, "Nguồn yêu cầu không hợp lệ.");
     await next();
   });
-  app.use("*", bodyLimit({ maxSize: 1450000 }));
+  // A wardrobe submission can contain two independently limited 1 MB images.
+  app.use("*", bodyLimit({ maxSize: 3000000 }));
   app.onError((e, c) => {
     if (e instanceof HTTPException)
       return c.json({ error: e.message }, e.status);
@@ -158,7 +159,7 @@ export function createApi(
   });
   app.post("/items", async (c) => {
     const g = garment.parse(await c.req.json());
-    let key: string | undefined;
+    const keys: string[] = [];
     try {
       const result = await run(
         c,
@@ -172,20 +173,29 @@ export function createApi(
             await checkLibraryDuplicate(q, a.id, g.libraryId);
             const next = crypto.randomUUID();
             await storage.put(next, await library.photo(entry.id));
-            key = next;
+            keys.push(next);
           } else if (g.image?.startsWith("data:") && !g.deletedAt) {
             const bytes = await decodePhoto(g.image);
             const next = crypto.randomUUID();
             await storage.put(next, bytes);
-            key = next;
+            keys.push(next);
           }
-          return save(q, a.id, g, key);
+          const photoKey = keys[0];
+          let tryOnKey: string | undefined;
+          if (g.tryOnImage?.startsWith("data:") && !g.deletedAt) {
+            const bytes = await decodePhoto(g.tryOnImage);
+            const next = crypto.randomUUID();
+            await storage.put(next, bytes);
+            keys.push(next);
+            tryOnKey = next;
+          }
+          return save(q, a.id, g, photoKey, tryOnKey);
         },
         "user",
       );
       return c.json(result);
     } catch (err) {
-      if (key)
+      for (const key of keys)
         await storage
           .remove(key)
           .catch(() => console.error("Cần rà soát ảnh bỏ dở"));
@@ -198,8 +208,9 @@ export function createApi(
       (q, a) =>
         q(
           `SELECT storage_key FROM garment_images i JOIN garments g USING(garment_id)
- WHERE i.image_id=$1 AND g.account_id=$2 AND g.deleted_at IS NULL AND i.purpose='wardrobe'
- AND i.image_id=(SELECT image_id FROM garment_images WHERE garment_id=g.garment_id AND purpose='wardrobe' ORDER BY uploaded_at DESC LIMIT 1)`,
+ WHERE i.image_id=$1 AND g.account_id=$2 AND g.deleted_at IS NULL AND i.purpose IN ('wardrobe','tryon')
+ AND i.image_id=(SELECT image_id FROM garment_images WHERE garment_id=g.garment_id AND purpose=i.purpose ORDER BY uploaded_at DESC, image_id DESC LIMIT 1)
+ AND (i.purpose='wardrobe' OR i.uploaded_at >= coalesce((SELECT max(uploaded_at) FROM garment_images WHERE garment_id=g.garment_id AND purpose='wardrobe'), '-infinity'::timestamptz))`,
           [uuid.parse(c.req.param("id")), a.id],
         ),
       "user",
