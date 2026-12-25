@@ -78,6 +78,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.reply(204 if self.valid_request() else 403)
 
+    def do_GET(self):
+        if self.headers.get("Host") not in ("localhost:8765", "127.0.0.1:8765") or self.path != "/health":
+            return self.error(404, "Không tìm thấy dịch vụ.")
+        self.reply(200, b'{"service":"ai-stylist-matting","version":1}')
+
     def do_POST(self):
         if not self.valid_request():
             return self.error(403, "Nguồn yêu cầu không được phép.")

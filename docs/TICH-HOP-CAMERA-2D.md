@@ -2,6 +2,8 @@
 
 ## Chạy thử
 
+Trên Windows, mở `CHAY-DEMO.cmd` ở thư mục gốc. Tệp tự cài thư viện Node khi cần và khởi động giao diện. Nếu dịch vụ tách nền đã được cài trong `tools/matting`, tệp cũng khởi động dịch vụ đó. Giữ cửa sổ chạy mở trong lúc sử dụng.
+
 Tại thư mục gốc, dùng Node.js 24 trở lên.
 
 ```powershell
@@ -27,7 +29,7 @@ Giữ cửa sổ dịch vụ mở. Trong tủ đồ chọn tách nền v1.0 và 
 
 Có thể dùng mô hình đã cài qua biến `STYLIST_MATTING_MODELS`, hoặc đặt riêng `STYLIST_MATTING_PARSER` và `STYLIST_MATTING_SAM` thành đường dẫn thư mục parser và tệp checkpoint. Nếu chạy giao diện từ một origin khác localhost, cấu hình danh sách origin chính xác, phân cách bằng dấu phẩy, qua `STYLIST_MATTING_ORIGINS` trước khi khởi động dịch vụ. Trình duyệt có thể yêu cầu quyền truy cập mạng cục bộ.
 
-Tùy chọn BiRefNet trong trình duyệt vẫn có sẵn và tải model theo nhu cầu. Đây là đường xử lý riêng với v1.0. Kiểm tra giấy phép các mô hình trước khi phân phối hoặc triển khai sản phẩm. Bộ phát hiện tùy chọn của CLI có metadata AGPL-3.0. Giấy phép SAM nằm trong tools/matting/vendor.
+Chế độ tự động dùng dịch vụ trên máy khi có sẵn và chuyển sang MODNet trong trình duyệt khi không kết nối được. MODNet tải theo nhu cầu ở lần đầu và dùng chung phiên xử lý cho các ảnh tiếp theo. Có thể chọn trực tiếp MODNet trong phần tùy chỉnh. Kiểm tra giấy phép các mô hình trước khi phân phối hoặc triển khai sản phẩm. Bộ phát hiện tùy chọn của CLI có metadata AGPL-3.0. Giấy phép SAM nằm trong tools/matting/vendor.
 
 ## Kiểm thử
 

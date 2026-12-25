@@ -51,17 +51,25 @@ export async function removeBackgroundV1(file: File, target: MattingTarget, brig
   } finally { bitmap.close(); }
 }
 
-// The model is loaded on demand and is cached by the browser where supported.
+// Reuse one WASM session across photos to avoid accumulating model allocations.
+async function loadBrowserSegment() {
+  const { pipeline } = await import("@huggingface/transformers");
+  return pipeline("background-removal", "Xenova/modnet", { dtype: "fp32", device: "wasm" });
+}
+let browserSegment: ReturnType<typeof loadBrowserSegment> | undefined;
+
+// The model is loaded on demand and cached by the browser where supported.
 export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 10): Promise<string> {
   const prepared = await prepareForMatting(file, 1600);
   const source = await preparePhoto(prepared);
-  const { pipeline } = await import("@huggingface/transformers");
-  let segment;
+  let segment: Awaited<ReturnType<typeof loadBrowserSegment>>;
   try {
-    segment = await pipeline("background-removal", "onnx-community/BiRefNet_lite-ONNX", { dtype: "fp32" });
+    browserSegment ??= loadBrowserSegment();
+    segment = await browserSegment;
   } catch (error) {
+    browserSegment = undefined;
     console.error("Không tải được mô hình tách nền", error);
-    throw new Error("Không tải được mô hình tách nền. Kiểm tra mạng và thử lại; lần đầu cần tải khoảng 224 MB.");
+    throw new Error("Không tải được mô hình tách nền. Kiểm tra kết nối mạng và thử lại, hoặc dùng dịch vụ trên máy.");
   }
   let result;
   try {
@@ -70,8 +78,11 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
     console.warn("Thử lại mô hình với ảnh 1024 px", error);
     try {
       result = await segment(await preparePhoto(await prepareForMatting(prepared, 1024)));
-    } catch {
-      throw new Error("Mô hình chưa xử lý được ảnh dù đã giảm kích thước. Hãy thử lại hoặc dùng tách nền trên máy.");
+    } catch (retryError) {
+      browserSegment = undefined;
+      await segment.dispose().catch(() => {});
+      console.error("Lỗi xử lý ảnh bằng MODNet", retryError);
+      throw new Error("Trình duyệt không đủ tài nguyên hoặc không xử lý được ảnh. Hãy đóng bớt tab, thử lại hoặc dùng tách nền trên máy.");
     }
   }
   const image = Array.isArray(result) ? result[0] : result;

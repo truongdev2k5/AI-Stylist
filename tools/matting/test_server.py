@@ -21,6 +21,11 @@ class OriginTests(unittest.TestCase):
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:
+            health = http.client.HTTPConnection("127.0.0.1", httpd.server_port)
+            health.request("GET", "/health", headers={"Host": "127.0.0.1:8765"})
+            response = health.getresponse()
+            self.assertEqual(json.loads(response.read())["service"], "ai-stylist-matting")
+            health.close()
             with patch("server.process_image", return_value=b"png-result") as process:
                 conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port)
                 headers = {"Host": "127.0.0.1:8765", "Origin": "http://localhost:5173",

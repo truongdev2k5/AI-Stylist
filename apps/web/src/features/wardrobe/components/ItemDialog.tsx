@@ -268,7 +268,7 @@ export function ItemDialog({ initial, close, save }: Props) {
               <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "auto" | "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
                 <option value="auto">Tự động</option>
                 <option value="v1">Tách nền v1.0 trên máy</option>
-                <option value="browser">BiRefNet trong trình duyệt</option>
+                <option value="browser">MODNet trong trình duyệt</option>
               </select>
             </label>
             {mattingMode === "auto" && <small>Tự động dùng dịch vụ trên máy nếu có. Nếu chưa chạy, trình duyệt sẽ tải mô hình tách nền ở lần đầu.</small>}
