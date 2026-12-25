@@ -766,5 +766,155 @@
     "color": "Vàng kem",
     "style": "",
     "gender": "female"
+  },
+
+  {
+    "id": "male-ao-041",
+    "base": "Áo",
+    "name": "Áo thun cổ tròn đen",
+    "color": "Đen",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-042",
+    "base": "Áo",
+    "name": "Polo xanh navy viền cổ",
+    "color": "Xanh navy",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-043",
+    "base": "Áo",
+    "name": "Sơ mi linen ngắn tay be",
+    "color": "Be",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-044",
+    "base": "Áo",
+    "name": "Sơ mi ngắn tay xanh nhạt",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-045",
+    "base": "Áo",
+    "name": "Áo thun cổ tròn cam đất",
+    "color": "Cam đất",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-046",
+    "base": "Áo",
+    "name": "Sơ mi dài tay xanh nhạt",
+    "color": "Xanh nhạt",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-047",
+    "base": "Áo",
+    "name": "Áo thun dài tay xám đậm",
+    "color": "Xám đậm",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-048",
+    "base": "Áo",
+    "name": "Sơ mi khoác xanh olive",
+    "color": "Xanh olive",
+    "style": "",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-049",
+    "base": "Áo",
+    "name": "Áo dài nam xanh navy",
+    "color": "Xanh navy",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-050",
+    "base": "Áo",
+    "name": "Áo dài nam đỏ thêu trúc",
+    "color": "Đỏ",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-051",
+    "base": "Áo",
+    "name": "Áo dài nam kem họa tiết hoa",
+    "color": "Kem",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-052",
+    "base": "Áo",
+    "name": "Áo dài nam tím hoa văn",
+    "color": "Tím",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-053",
+    "base": "Áo",
+    "name": "Áo dài nam xanh cổ chéo",
+    "color": "Xanh ngọc",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-054",
+    "base": "Áo",
+    "name": "Áo dài nam nâu đất",
+    "color": "Nâu đất",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
+  },
+
+  {
+    "id": "male-ao-055",
+    "base": "Áo",
+    "name": "Áo dài nam xanh gấm viền vàng",
+    "color": "Xanh lá",
+    "style": "Truyền thống",
+    "gender": "male",
+    "hasCutout": true
   }
 ]

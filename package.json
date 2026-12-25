@@ -14,6 +14,7 @@
     "build": "tsc -p apps/web && vite build apps/web --base=./",
     "test:admin": "node apps/web/tests/admin.mjs",
     "test:wardrobe-actions": "node apps/web/tests/wardrobe-actions.mjs",
+    "test:library": "node apps/web/tests/library-imported.mjs",
     "test:ui": "node apps/web/tests/wardrobe.mjs && node apps/web/tests/recommendation.mjs && node apps/web/tests/feedback.mjs && node apps/web/tests/profile.mjs && node apps/web/tests/auth.mjs",
     "preview:html": "npm run build && node scripts/preview.mjs",
     "format": "prettier --write apps/web/src apps/web/tests scripts/preview.mjs",

@@ -3,9 +3,10 @@ import { api, online } from "../../../shared/api";
 import { Dialog } from "../../../shared/components/Dialog";
 import { label, useCatalog } from "../../../shared/catalog";
 import { normalize, states, type Garment } from "../types/garment";
+import { demoLibrary, libraryPhotoData, type LibrarySample } from "../services/demoLibrary";
 
 type Gender = "male" | "female" | "unspecified";
-type Sample = { id: string; category: string; name: string; color: string; style: string; image: string; gender: Gender };
+type Sample = LibrarySample;
 const genderLabels: Record<Gender, string> = { male: "Đồ nam", female: "Đồ nữ", unspecified: "Chưa phân loại" };
 
 export function LibraryDialog({ close, add, items }: {
@@ -29,12 +30,16 @@ export function LibraryDialog({ close, add, items }: {
   );
   useEffect(() => {
     let active = true;
-    if (!online) { setLoading(false); return; }
+    if (!online) {
+      setSamples(demoLibrary(category));
+      setLoading(false);
+      return;
+    }
     api<Sample[]>("library").then((rows) => { if (active) setSamples(rows); })
       .catch(() => { if (active) setError("Không tải được thư viện. Vui lòng thử lại."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [category]);
   const filtered = samples.filter((s) => (!group || s.category === group) && (!gender || s.gender === gender) &&
     normalize([s.name, s.color, s.style, label(category, s.category)].join(" ")).includes(normalize(query)));
   async function choose(s: Sample) {
@@ -47,8 +52,13 @@ export function LibraryDialog({ close, add, items }: {
     setError("");
     setBusy(true);
     try {
-      const ok = await add({ id: crypto.randomUUID(), libraryId: s.id, category: s.category,
-        name: s.name, color: s.color, style: s.style, status: states[0] });
+      const images = online ? {} : {
+        image: await libraryPhotoData(s.image),
+        tryOnImage: s.cutoutImage ? await libraryPhotoData(s.cutoutImage) : undefined,
+        sourceLibraryId: s.id, fromLibrary: true,
+      };
+      const ok = await add({ id: crypto.randomUUID(), ...(online ? { libraryId: s.id } : {}),
+        category: s.category, name: s.name, color: s.color, style: s.style, status: states[0], ...images });
       if (ok) setAdded((previous) => new Set(previous).add(s.id));
       else setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
     } catch (e) {

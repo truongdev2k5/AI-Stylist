@@ -147,7 +147,8 @@ export function createApi(
       const types = await catalog(q, "category");
       return (await library.list()).flatMap((entry) => {
         const category = types.find((t) => t.active && t.base === entry.base);
-        return category ? [{ ...entry, category: category.id, image: `/api/library/${entry.id}/photo` }] : [];
+        return category ? [{ ...entry, category: category.id, image: `/api/library/${entry.id}/photo`,
+          cutoutImage: entry.hasCutout ? `/api/library/${entry.id}/cutout` : undefined }] : [];
       });
     }, "user");
     return c.json(result);
@@ -155,6 +156,12 @@ export function createApi(
   app.get("/library/:id/photo", async (c) => {
     await run(c, async () => true, "user");
     const bytes = await library.photo(c.req.param("id"));
+    return c.body(new Uint8Array(bytes), 200, { "Content-Type": "image/webp" });
+  });
+  app.get("/library/:id/cutout", async (c) => {
+    await run(c, async () => true, "user");
+    if (!library.cutout) fail(404, "Mẫu chưa có ảnh tách nền.");
+    const bytes = await library.cutout(c.req.param("id"));
     return c.body(new Uint8Array(bytes), 200, { "Content-Type": "image/webp" });
   });
   app.post("/items", async (c) => {
@@ -182,7 +189,15 @@ export function createApi(
           }
           const photoKey = keys[0];
           let tryOnKey: string | undefined;
-          if (g.tryOnImage?.startsWith("data:") && !g.deletedAt) {
+          if (g.libraryId) {
+            const entry = (await library.list()).find(e => e.id === g.libraryId);
+            if (entry?.hasCutout && library.cutout) {
+              const next = crypto.randomUUID();
+              await storage.put(next, await library.cutout(entry.id));
+              keys.push(next);
+              tryOnKey = next;
+            }
+          } else if (g.tryOnImage?.startsWith("data:") && !g.deletedAt) {
             const bytes = await decodePhoto(g.tryOnImage);
             const next = crypto.randomUUID();
             await storage.put(next, bytes);

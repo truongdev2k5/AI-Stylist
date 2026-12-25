@@ -15,7 +15,7 @@
   },
   "scripts": {
     "start": "node --env-file=.env src/server.ts",
-    "test": "node --test tests/integration.test.mjs tests/storage.test.mjs tests/library.test.mjs tests/import-library.test.mjs tests/supabase-auth.test.mjs tests/wardrobe-order.test.mjs tests/persistence.test.mjs tests/vision.test.mjs",
+    "test": "node --test tests/integration.test.mjs tests/storage.test.mjs tests/library.test.mjs tests/library-catalog.test.mjs tests/import-library.test.mjs tests/tryon-images.test.mjs tests/supabase-auth.test.mjs tests/wardrobe-order.test.mjs tests/persistence.test.mjs tests/vision.test.mjs",
     "init:pg": "node --env-file=.env tests/postgres.mjs --init",
     "migrate:wardrobe-order": "node --env-file=.env scripts/migrate-wardrobe-order.mjs",
     "test:browser": "node tests/browser.mjs",

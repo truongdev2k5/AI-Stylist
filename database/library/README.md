@@ -19,3 +19,5 @@ Backend chỉ hiển thị mẫu có nhóm tương ứng đang hoạt động tr
 Quản trị viên thiết lập danh mục trước khi sử dụng. Khi chọn mẫu, ứng dụng lưu bản
 trang phục và ảnh riêng của người dùng. Thư viện chung được quản lý bằng manifest
 và thư mục `assets`, không chứa dữ liệu cá nhân.
+
+Danh mục hiện có 96 mẫu từ thư viện ban đầu và 15 mẫu nam số 41–55 từ bộ kiểm thử. Với bộ 15 mẫu, ảnh nền trắng dùng để xem trong thư viện, còn ảnh WebP trong suốt tương ứng được lưu riêng cho camera. Mười nền kiểm thử của mỗi mẫu không tạo thêm bản sao trong danh mục.

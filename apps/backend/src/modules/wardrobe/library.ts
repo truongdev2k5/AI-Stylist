@@ -10,11 +10,13 @@ export const libraryEntry = z.object({
   color: z.string().trim().min(1).max(100),
   style: z.string().max(80),
   gender: z.enum(["male", "female", "unspecified"]).default("unspecified"),
+  hasCutout: z.boolean().optional(),
 });
 export type LibraryEntry = z.infer<typeof libraryEntry>;
 export interface LibraryPort {
   list(): Promise<LibraryEntry[]>;
   photo(id: string): Promise<Buffer>;
+  cutout?(id: string): Promise<Buffer>;
 }
 const directory = new URL("../../../../../database/library/", import.meta.url);
 export function fileLibrary(): LibraryPort {
@@ -30,6 +32,11 @@ export function fileLibrary(): LibraryPort {
     async photo(id) {
       if (!(await list()).some((e) => e.id === id)) fail(404, "Không tìm thấy ảnh mẫu.");
       return readFile(new URL(`assets/${id}.webp`, directory));
+    },
+    async cutout(id) {
+      if (!(await list()).some((e) => e.id === id && e.hasCutout))
+        fail(404, "Mẫu chưa có ảnh tách nền.");
+      return readFile(new URL(`assets/${id}.cutout.webp`, directory));
     },
   };
 }

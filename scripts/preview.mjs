@@ -10,8 +10,8 @@ const asset = (name, mime) =>
 const html = get("index.html")
   .replace(/<script [^>]*src="([^"]+)"><\/script>/, (_, src) => {
     const script = get(src).replace(
-      /new URL\("([^"]+\.png)",import.meta.url\).href/g,
-      (_, name) => JSON.stringify(asset(name, "image/png")),
+      /new URL\("([^"]+\.(?:png|webp))",import.meta.url\).href/g,
+      (_, name) => JSON.stringify(asset(name, name.endsWith(".webp") ? "image/webp" : "image/png")),
     );
     return (
       '<script type="module">' +
