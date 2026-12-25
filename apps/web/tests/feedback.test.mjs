@@ -26,8 +26,9 @@ test("Choosing is not wearing. Repeated events do not inflate scores.", () => {
   assert.equal(p.entries.length, 1);
   assert.equal(p.signals["Đi làm/B"], 2);
   const list = [first, other].map((g) => ({ ...g, signals: p.signals }));
-  assert.equal(generate(list, "Đi làm", "Tự do").looks[0][0].id, "B");
-  assert.equal(generate(list, "Hẹn hò", "Tự do").looks[0][0].id, "A");
+  const shoes = { ...item("shoes"), category: "Giày" };
+  assert.equal(generate([...list, shoes], "Đi làm", "Tự do").looks[0][0].id, "B");
+  assert.equal(generate([...list, shoes], "Hẹn hò", "Tự do").looks[0][0].id, "A");
 });
 test("Reset keeps the timeline and blocked choices. Old evidence stays inactive.", () => {
   const block = { kind: "item", value: "B", label: "B" };

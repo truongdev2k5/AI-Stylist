@@ -37,7 +37,14 @@ try {
   await click("Chọn bộ này");
   await click("Kết quả trước");
   await click("Hẹn hò");
-  await page.getByLabel("Yêu cầu thêm").selectOption("Ưu tiên váy liền");
+  const onlyDresses = async () => {
+    await click("Tự do");
+    const options = page.getByRole("group", { name: "Yêu cầu thêm" });
+    await options.getByRole("checkbox", { name: "Không dùng áo", exact: true }).check();
+    await options.getByRole("checkbox", { name: "Không dùng áo khoác", exact: true }).check();
+    await click("Áp dụng");
+  };
+  await onlyDresses();
   await click("Gợi ý lại");
   assert.equal(await page.locator(".look").count(), 1);
   await click(/món sẵn sàng/);
@@ -46,7 +53,8 @@ try {
   await click("Xác nhận xóa");
   await page.reload();
   await click("Gợi ý hôm nay");
-  await page.getByLabel("Yêu cầu thêm").selectOption("Ưu tiên váy liền");
+  await onlyDresses();
+  await page.getByLabel("Yêu cầu thêm").fill("không giày");
   await click("Gợi ý lại");
   await page.locator(".empty").waitFor();
   assert.equal(await page.locator(".look").count(), 0);

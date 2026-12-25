@@ -5,6 +5,7 @@ import { GarmentOverlay } from "./engine/GarmentOverlay";
 import { PantsOverlay } from "./engine/PantsOverlay";
 import { baseFit } from "./engine/mapping";
 import { usePose } from "./engine/use-pose";
+import { cameraMessage, requestCamera } from "./engine/camera";
 import { WardrobeShelf, type CutoutState } from "./WardrobeShelf";
 import { wardrobeImage, hasCutout } from "../wardrobe/services/wardrobeImage";
 import { OnePieceOverlay } from "./engine/OnePieceOverlay";
@@ -145,17 +146,24 @@ export function TryOnPage({ items, openWardrobe }: {
     setCameraError(""); setStarting(true);
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error("Camera cần HTTPS hoặc localhost và trình duyệt hỗ trợ.");
-      const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const media = await requestCamera(navigator.mediaDevices);
       if (token !== generation.current || !video.current) { media.getTracks().forEach(t => t.stop()); return; }
       stream.current = media;
       video.current.srcObject = media;
-      await video.current.play();
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          video.current.play(),
+          new Promise<never>((_, reject) => { timeout = setTimeout(() => reject(new Error("Camera chưa phát hình. Hãy đóng ứng dụng đang dùng camera rồi thử lại.")), 15000); }),
+        ]);
+      } finally { if (timeout) clearTimeout(timeout); }
       if (token === generation.current) setLive(true);
     } catch (error) {
       if (token === generation.current) {
         stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
+        if (video.current) video.current.srcObject = null;
         setLive(false);
-        setCameraError(error instanceof Error ? error.message : "Không mở được camera.");
+        setCameraError(cameraMessage(error));
       }
     } finally { if (token === generation.current) setStarting(false); }
   }
