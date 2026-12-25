@@ -65,11 +65,11 @@ export function analyze(data:Uint8ClampedArray,w:number,h:number):Profile{
 }
 function canvas(w:number,h:number){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 export async function prepareGarment(blob:Blob,name:string,rig?:RigSpec,detailBlob?:Blob):Promise<Garment>{
- if(blob.size>20*1024*1024||!['image/png','image/webp','image/jpeg'].includes(blob.type))throw Error('Chọn PNG/WebP nền trong suốt, tối đa 20 MB.');
+ if(blob.size>100*1024*1024||!['image/png','image/webp','image/jpeg'].includes(blob.type))throw Error('Chọn JPG/PNG/WebP nền trong suốt, tối đa 100 MB.');
  const url=URL.createObjectURL(blob);
  try{
   const img=new Image();img.src=url;await img.decode();
-  if(img.naturalWidth*img.naturalHeight>24000000)throw Error('Ảnh quá lớn (24 triệu pixel).');
+  if(img.naturalWidth*img.naturalHeight>100000000)throw Error('Ảnh quá lớn (100 triệu pixel).');
   const scale=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale);
   const tmp=canvas(w,h),ctx=tmp.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(img,0,0,w,h);
   const b=bounds(ctx.getImageData(0,0,w,h).data,w,h),image=canvas(b.width,b.height),ic=image.getContext('2d',{willReadFrequently:true})!;

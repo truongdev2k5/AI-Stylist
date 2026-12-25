@@ -68,8 +68,8 @@ def detect_label(image):
 def detect_target(data):
     from PIL import Image, ImageOps
     with Image.open(io.BytesIO(data)) as source:
-        if source.width * source.height > 24_000_000:
-            raise ValueError("Ảnh vượt quá 24 triệu pixel.")
+        if source.width * source.height > 100_000_000:
+            raise ValueError("Ảnh vượt quá 100 triệu pixel.")
         image = ImageOps.exif_transpose(source)
         try:
             label = next(detect_label(image), None)
@@ -116,8 +116,8 @@ def dominant_color(rgba):
 def analyze_image(data, target):
     from PIL import Image, ImageOps
     with Image.open(io.BytesIO(data)) as source:
-        if source.width * source.height > 24_000_000:
-            raise ValueError("Ảnh vượt quá 24 triệu pixel.")
+        if source.width * source.height > 100_000_000:
+            raise ValueError("Ảnh vượt quá 100 triệu pixel.")
         image = ImageOps.exif_transpose(source).convert("RGBA")
     color = dominant_color(image)
     category, name = FALLBACK[target]

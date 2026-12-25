@@ -43,11 +43,11 @@ try {
       const id = gender === "unspecified" ? sourceId : `${gender}-${sourceId}`;
       if (entries.some((e) => e.id === id)) throw Error(`Duplicate ID: ${id}`);
       const input = join(root, group, file.name);
-      if ((await stat(input)).size > 20 * 1024 * 1024) throw Error(`Image exceeds 20 MB: ${id}`);
+      if ((await stat(input)).size > 100 * 1024 * 1024) throw Error(`Image exceeds 100 MB: ${id}`);
       const entry = libraryEntry.parse({ id, base: categories[index],
         name: meta.name ?? `${categories[index]} ${match[1]}`,
         color: meta.color ?? "Chưa xác định", style: meta.style ?? "", gender });
-      const image = sharp(input, { limitInputPixels: 40000000, failOn: "warning" });
+      const image = sharp(input, { limitInputPixels: 100000000, failOn: "warning" });
       const info = await image.metadata();
       if (!["png", "jpeg", "webp"].includes(info.format) || (info.pages ?? 1) > 1)
         throw Error(`Unsupported image: ${id}`);

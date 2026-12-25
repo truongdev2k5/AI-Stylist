@@ -24,10 +24,10 @@ export async function decodePhoto(value: string) {
   );
   if (!match) fail(400, "Ảnh không hợp lệ.");
   const bytes = Buffer.from(match[2], "base64");
-  if (bytes.length > 1048576) fail(400, "Ảnh vượt quá 1 MB.");
+  if (bytes.length > 5 * 1024 * 1024) fail(400, "Ảnh đã xử lý vượt quá 5 MB.");
   try {
     const image = sharp(bytes, {
-      limitInputPixels: 16000000,
+      limitInputPixels: 100000000,
       failOn: "warning",
     });
     const meta = await image.metadata();
@@ -35,12 +35,12 @@ export async function decodePhoto(value: string) {
     return await image
       .rotate()
       .resize({
-        width: 1800,
-        height: 1800,
+        width: 2560,
+        height: 2560,
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp()
+      .webp({ quality: 90, alphaQuality: 100 })
       .toBuffer();
   } catch {
     fail(400, "Không đọc được ảnh.");

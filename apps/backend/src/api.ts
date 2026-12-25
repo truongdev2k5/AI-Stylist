@@ -45,8 +45,8 @@ export function createApi(
       fail(403, "Nguồn yêu cầu không hợp lệ.");
     await next();
   });
-  // A wardrobe submission can contain two independently limited 1 MB images.
-  app.use("*", bodyLimit({ maxSize: 3000000 }));
+  // Two processed images of up to 5 MiB each, encoded as base64.
+  app.use("*", bodyLimit({ maxSize: 15000000 }));
   app.onError((e, c) => {
     if (e instanceof HTTPException)
       return c.json({ error: e.message }, e.status);

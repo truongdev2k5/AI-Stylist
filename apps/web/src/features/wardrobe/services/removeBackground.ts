@@ -1,11 +1,12 @@
-import { preparePhoto } from "./preparePhoto";
+import { preparePhoto, prepareForMatting } from "./preparePhoto";
 import { hasCutout } from "./wardrobeImage";
 
 export type MattingTarget = "auto" | "upper" | "blazer" | "dress" | "skirt" | "pants";
 
 export async function removeBackgroundAuto(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
-  if (await hasCutout(file)) {
-    const bitmap = await createImageBitmap(file);
+  const prepared = await prepareForMatting(file);
+  if (await hasCutout(prepared)) {
+    const bitmap = await createImageBitmap(prepared);
     try {
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width; canvas.height = bitmap.height;
@@ -16,20 +17,21 @@ export async function removeBackgroundAuto(file: File, target: MattingTarget, br
     } finally { bitmap.close(); }
   }
   try {
-    return await removeBackgroundV1(file, target, brightness, sharpness);
+    return await removeBackgroundV1(prepared, target, brightness, sharpness);
   } catch (error) {
     // The optional local service may be absent in a fresh demo installation.
     if (!(error instanceof Error) || !error.message.startsWith("Chưa kết nối được dịch vụ")) throw error;
-    return removeBackground(file, brightness, sharpness, 0);
+    return removeBackground(prepared, brightness, sharpness, 0);
   }
 }
 
 export async function removeBackgroundV1(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
+  const prepared = await prepareForMatting(file);
   let response: Response;
   try {
     response = await fetch("http://127.0.0.1:8765/matting?target=" + target, {
       method: "POST", headers: { "Content-Type": "application/octet-stream" },
-      body: file, signal: AbortSignal.timeout(600000),
+      body: prepared, signal: AbortSignal.timeout(600000),
     });
   } catch {
     throw Error("Chưa kết nối được dịch vụ tách nền v1.0. Hãy chạy tools/matting/server.py theo hướng dẫn dự án.");
@@ -51,7 +53,8 @@ export async function removeBackgroundV1(file: File, target: MattingTarget, brig
 
 // The model is loaded on demand and is cached by the browser where supported.
 export async function removeBackground(file: File, brightness = 100, sharpness = 0, cut = 10): Promise<string> {
-  const source = await preparePhoto(file);
+  const prepared = await prepareForMatting(file, 1600);
+  const source = await preparePhoto(prepared);
   const { pipeline } = await import("@huggingface/transformers");
   let segment;
   try {
@@ -64,8 +67,12 @@ export async function removeBackground(file: File, brightness = 100, sharpness =
   try {
     result = await segment(source);
   } catch (error) {
-    console.error("Mô hình không xử lý được ảnh", error);
-    throw new Error("Đã tải mô hình nhưng không xử lý được ảnh. Hãy thử ảnh nhỏ hơn hoặc dùng ảnh gốc.");
+    console.warn("Thử lại mô hình với ảnh 1024 px", error);
+    try {
+      result = await segment(await preparePhoto(await prepareForMatting(prepared, 1024)));
+    } catch {
+      throw new Error("Mô hình chưa xử lý được ảnh dù đã giảm kích thước. Hãy thử lại hoặc dùng tách nền trên máy.");
+    }
   }
   const image = Array.isArray(result) ? result[0] : result;
   const transparent = image.toCanvas() as HTMLCanvasElement;

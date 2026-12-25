@@ -97,7 +97,7 @@ Mở URL do Vite in trong terminal. Có thể dùng npm.cmd trên Windows. Các 
 
 ## Phạm vi bản thử
 
-Tham khảo [demo Founder OS](https://ai-stylist-founder-os.vercel.app/san-pham). Giữ bốn số liệu tổng quan và bộ lọc. Ảnh mẫu được tạo cho bản thử. Yêu thích là đề xuất UI, độc lập với phản hồi về bộ phối. Dữ liệu chỉ lưu trên trình duyệt hiện tại, riêng cho từng địa chỉ. Nếu bộ nhớ đầy, thay đổi chỉ tồn tại trong phiên. Chỉ dùng ảnh thử JPG, PNG hoặc WebP tối đa 1 MB. Chưa có xác thực máy chủ, PostgreSQL trực tuyến hoặc nhận diện Gemini. Các trạng thái chi tiết là dữ liệu minh họa theo demo. Cần thống nhất ánh xạ với trường available trước khi nối cơ sở dữ liệu.
+Tham khảo [demo Founder OS](https://ai-stylist-founder-os.vercel.app/san-pham). Giữ bốn số liệu tổng quan và bộ lọc. Ảnh mẫu được tạo cho bản thử. Yêu thích là đề xuất UI, độc lập với phản hồi về bộ phối. Dữ liệu chỉ lưu trên trình duyệt hiện tại, riêng cho từng địa chỉ. Nếu bộ nhớ đầy, thay đổi chỉ tồn tại trong phiên. Ảnh JPG, PNG hoặc WebP tải lên tối đa 100 MB và 100 triệu pixel. Ảnh được thu nhỏ để tách nền, mỗi ảnh lưu tối đa 5 MB. Chưa có xác thực máy chủ, PostgreSQL trực tuyến hoặc nhận diện Gemini. Các trạng thái chi tiết là dữ liệu minh họa theo demo. Cần thống nhất ánh xạ với trường available trước khi nối cơ sở dữ liệu.
 
 [Use Case và biểu đồ](docs/use-cases/README.md) · [Cấu trúc](docs/architecture/CAU-TRUC-THU-MUC-AI-STYLIST.md) · [Thiết kế CSDL](database/README.md)
 

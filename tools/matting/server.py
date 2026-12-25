@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-MAX_BYTES = 20 * 1024 * 1024
+MAX_BYTES = 100 * 1024 * 1024
+MAX_PIXELS = 100_000_000
 ALLOWED = set(filter(None, os.environ.get("STYLIST_MATTING_ORIGINS", "").split(",")))
 models = None
 
@@ -37,9 +38,11 @@ def process_image(data, target):
         sam = SAM2ImagePredictor(build_sam2("configs/sam2.1/sam2.1_hiera_l.yaml", str(sam_file), device="cpu"))
         models = processor, parser, sam
     with Image.open(io.BytesIO(data)) as source:
-        if source.width * source.height > 24_000_000:
-            raise ValueError("Ảnh vượt quá 24 triệu pixel.")
-        original = ImageOps.exif_transpose(source).convert("RGB")
+        if source.width * source.height > MAX_PIXELS:
+            raise ValueError("Ảnh vượt quá 100 triệu pixel.")
+        original = ImageOps.exif_transpose(source)
+        original.thumbnail((2560, 2560), Image.Resampling.LANCZOS)
+        original = original.convert("RGB")
     work = original.copy()
     work.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
     with pipeline.torch.inference_mode():
@@ -87,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             size = 0
         if self.headers.get_content_type() != "application/octet-stream" or not 0 < size <= MAX_BYTES:
-            return self.error(400, "Ảnh phải có dung lượng tối đa 20 MB.")
+            return self.error(400, "Ảnh phải có dung lượng tối đa 100 MB.")
         try:
             data = self.rfile.read(size)
             if len(data) != size:

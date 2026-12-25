@@ -4,7 +4,7 @@ import { states, type Garment } from "../types/garment";
 import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
 import { api, online } from "../../../shared/api";
-import { preparePhoto } from "../services/preparePhoto";
+import { preparePhoto, validatePhoto } from "../services/preparePhoto";
 import { removeBackground, removeBackgroundAuto, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
 import { analyzeLocal } from "../services/analyzeLocal";
 import { wardrobeImage } from "../services/wardrobeImage";
@@ -135,13 +135,9 @@ export function ItemDialog({ initial, close, save }: Props) {
     const photo = data.get("photo");
     if (!field("name") || !field("color"))
       return setError("Hãy nhập tên và màu của món đồ.");
-    if (
-      photo instanceof File &&
-      (photo.size > 20 * 1024 * 1024 ||
-        (photo.size &&
-          !["image/jpeg", "image/png", "image/webp"].includes(photo.type)))
-    ) {
-      return setError("Chọn ảnh JPG, PNG hoặc WebP tối đa 20 MB.");
+    if (photo instanceof File && photo.size) {
+      try { validatePhoto(photo); }
+      catch (error) { return setError(error instanceof Error ? error.message : "Ảnh không hợp lệ."); }
     }
     setBusy(true);
     try {
@@ -244,7 +240,7 @@ export function ItemDialog({ initial, close, save }: Props) {
         {(
           <>
             <label>
-              Ảnh (tùy chọn, tối đa 20 MB)
+              Ảnh (tùy chọn, tối đa 100 MB)
               <input
                 name="photo"
                 type="file"

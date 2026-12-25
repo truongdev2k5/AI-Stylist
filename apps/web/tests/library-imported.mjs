@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import sharp from "sharp";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
@@ -54,21 +56,28 @@ try {
   await page.getByRole("button", { name: "Áo dài nam tím hoa văn" }).click();
   assert.equal(matting, 0);
   await page.getByRole("button", { name: "Tủ đồ", exact: false }).first().click();
+  let processedBytes = 0;
   await page.route("http://127.0.0.1:8765/matting**", async route => {
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type" };
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    processedBytes = route.request().postDataBuffer()?.length ?? 0;
     return route.fulfill({ status: 200, headers, contentType: "image/webp",
       body: await readFile("database/library/assets/male-ao-041.cutout.webp") });
   });
   await page.getByRole("button", { name: "Thêm món đồ" }).click();
   const form = page.getByRole("dialog", { name: "Thêm món đồ" });
-  await form.locator('input[name="photo"]').setInputFiles("database/library/assets/ao-001.webp");
+  const large = await sharp(randomBytes(2800 * 2800 * 3), {
+    raw: { width: 2800, height: 2800, channels: 3 },
+  }).png().toBuffer();
+  assert.ok(large.length > 20 * 1024 * 1024);
+  await form.locator('input[name="photo"]').setInputFiles({ name: "large.png", mimeType: "image/png", buffer: large });
   await form.getByLabel("Tên món đồ").fill("Áo tải lên kiểm thử");
   await form.getByLabel("Màu sắc").fill("Xanh");
   await form.getByRole("button", { name: "Lưu món đồ" }).click();
   await page.getByText("Áo tải lên kiểm thử", { exact: true }).waitFor();
   assert.ok(matting > 0);
+  assert.ok(processedBytes > 0 && processedBytes < large.length);
   console.log("PASS — library image, saved cutout and camera selection after reload");
 } finally {
   await browser?.close();
