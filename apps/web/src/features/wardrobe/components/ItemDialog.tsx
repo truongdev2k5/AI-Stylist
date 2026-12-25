@@ -5,7 +5,7 @@ import { GarmentImage } from "./GarmentImage";
 import { Dialog } from "../../../shared/components/Dialog";
 import { api, online } from "../../../shared/api";
 import { preparePhoto } from "../services/preparePhoto";
-import { removeBackground, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
+import { removeBackground, removeBackgroundAuto, removeBackgroundV1, type MattingTarget } from "../services/removeBackground";
 import { analyzeLocal } from "../services/analyzeLocal";
 import { wardrobeImage } from "../services/wardrobeImage";
 
@@ -43,7 +43,7 @@ export function ItemDialog({ initial, close, save }: Props) {
   const [brightness, setBrightness] = useState(100);
   const [sharpness, setSharpness] = useState(0);
   const [cut, setCut] = useState(10);
-  const [mattingMode, setMattingMode] = useState<"v1" | "browser">("v1");
+  const [mattingMode, setMattingMode] = useState<"auto" | "v1" | "browser">("auto");
   const [mattingTarget, setMattingTarget] = useState<MattingTarget>(() =>
     initial ? targetFor(category.find(entry => entry.id === initial.category)?.base, initial.name) : "auto");
   const form = useRef<HTMLFormElement>(null);
@@ -85,7 +85,9 @@ export function ItemDialog({ initial, close, save }: Props) {
         photo = new File([blob], "wardrobe-image", { type: blob.type });
       }
       if (!photo) return;
-      const result = mattingMode === "v1"
+      const result = mattingMode === "auto"
+        ? await removeBackgroundAuto(photo, mattingTarget, brightness, sharpness)
+        : mattingMode === "v1"
         ? await removeBackgroundV1(photo, mattingTarget, brightness, sharpness)
         : await removeBackground(photo, brightness, sharpness, cut);
       setProcessedPhoto(result);
@@ -143,6 +145,17 @@ export function ItemDialog({ initial, close, save }: Props) {
     }
     setBusy(true);
     try {
+      let cameraPhoto = processedPhoto && useProcessed ? processedPhoto : undefined;
+      const base = category.find(entry => entry.id === field("category"))?.base;
+      if (photo instanceof File && photo.size && base !== "Giày" && base !== "Túi" && !cameraPhoto) {
+        setNotice("Đang tách nền và xử lý ảnh trước khi lưu…");
+        const target = targetFor(base, field("name"));
+        cameraPhoto = mattingMode === "browser"
+          ? await removeBackground(photo, brightness, sharpness, cut)
+          : mattingMode === "v1"
+            ? await removeBackgroundV1(photo, target, brightness, sharpness)
+            : await removeBackgroundAuto(photo, target, brightness, sharpness);
+      }
       if (
         !(await save({
           ...initial,
@@ -156,8 +169,8 @@ export function ItemDialog({ initial, close, save }: Props) {
             photo instanceof File && photo.size
               ? await preparePhoto(photo)
               : online ? undefined : initial?.image,
-          tryOnImage: processedPhoto && useProcessed
-            ? processedPhoto
+          tryOnImage: cameraPhoto
+            ? cameraPhoto
             : photo instanceof File && photo.size ? undefined : initial?.tryOnImage,
         }))
       ) {
@@ -256,11 +269,13 @@ export function ItemDialog({ initial, close, save }: Props) {
               <input type="range" min="0" max="50" step="5" value={sharpness} onChange={(e) => { setSharpness(Number(e.target.value)); setUseProcessed(false); setProcessedPhoto(""); }} />
             </label>
             <label>Cách tách nền
-              <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
+              <select value={mattingMode} onChange={e => { setMattingMode(e.target.value as "auto" | "v1" | "browser"); setProcessedPhoto(""); setUseProcessed(false); }}>
+                <option value="auto">Tự động</option>
                 <option value="v1">Tách nền v1.0 trên máy</option>
                 <option value="browser">BiRefNet trong trình duyệt</option>
               </select>
             </label>
+            {mattingMode === "auto" && <small>Tự động dùng dịch vụ trên máy nếu có. Nếu chưa chạy, trình duyệt sẽ tải mô hình tách nền ở lần đầu.</small>}
             {mattingMode === "v1" && <label>Trang phục cần giữ
               <select value={mattingTarget} onChange={e => { setMattingTarget(e.target.value as MattingTarget); setProcessedPhoto(""); setUseProcessed(false); }}>
                 <option value="auto">Tự nhận diện</option>
@@ -347,6 +362,7 @@ export function ItemDialog({ initial, close, save }: Props) {
         </fieldset>
             {processing && <p role="status">{analyzing ? "Đang phân tích trang phục trên máy..." : "Đang tải mô hình và tách nền, vui lòng chờ..."}</p>}
         {notice && <p role="status">{notice}</p>}
+        {busy && <p role="status">Đang xử lý và lưu món đồ, vui lòng chờ…</p>}
         {error && <p role="alert">{error}</p>}
         <footer>
           <button type="button" onClick={close}>

@@ -46,3 +46,14 @@ export async function decodePhoto(value: string) {
     fail(400, "Không đọc được ảnh.");
   }
 }
+
+export async function decodeCutout(value: string) {
+  const bytes = await decodePhoto(value);
+  const image = sharp(bytes);
+  const meta = await image.metadata();
+  if (!meta.hasAlpha) fail(400, "Ảnh thử đồ phải được tách nền.");
+  const { channels } = await image.stats();
+  if (!channels[3] || channels[3].min >= 16 || channels[3].max <= 220)
+    fail(400, "Ảnh thử đồ phải có nền trong suốt.");
+  return bytes;
+}

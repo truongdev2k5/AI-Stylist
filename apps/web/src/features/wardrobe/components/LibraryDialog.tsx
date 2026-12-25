@@ -4,6 +4,7 @@ import { Dialog } from "../../../shared/components/Dialog";
 import { label, useCatalog } from "../../../shared/catalog";
 import { normalize, states, type Garment } from "../types/garment";
 import { demoLibrary, libraryPhotoData, type LibrarySample } from "../services/demoLibrary";
+import { removeBackgroundAuto, type MattingTarget } from "../services/removeBackground";
 
 type Gender = "male" | "female" | "unspecified";
 type Sample = LibrarySample;
@@ -23,6 +24,7 @@ export function LibraryDialog({ close, add, items }: {
   const [gender, setGender] = useState("");
   const [limit, setLimit] = useState(24);
   const [busy, setBusy] = useState(false);
+  const [processingId, setProcessingId] = useState("");
   const [added, setAdded] = useState<Set<string>>(() => new Set());
   const [duplicateNotice, setDuplicateNotice] = useState<string>();
   const isAdded = (id: string) => added.has(id) || items.some((item) =>
@@ -51,10 +53,21 @@ export function LibraryDialog({ close, add, items }: {
     setDuplicateNotice(undefined);
     setError("");
     setBusy(true);
+    setProcessingId(s.id);
     try {
-      const images = online ? {} : {
+      const base = category.find(c => c.id === s.category)?.base;
+      const needsCutout = base !== "Giày" && base !== "Túi";
+      let processed: string | undefined;
+      if (needsCutout && !s.cutoutImage) {
+        const response = await fetch(s.image);
+        if (!response.ok) throw Error("Không đọc được ảnh thư viện.");
+        const blob = await response.blob();
+        const target: MattingTarget = base === "Váy liền" ? "dress" : base === "Áo khoác" ? "blazer" : base === "Quần / váy" ? "auto" : "upper";
+        processed = await removeBackgroundAuto(new File([blob], "library.webp", { type: blob.type }), target);
+      }
+      const images = online ? { tryOnImage: processed } : {
         image: await libraryPhotoData(s.image),
-        tryOnImage: s.cutoutImage ? await libraryPhotoData(s.cutoutImage) : undefined,
+        tryOnImage: processed ?? (needsCutout && s.cutoutImage ? await libraryPhotoData(s.cutoutImage) : undefined),
         sourceLibraryId: s.id, fromLibrary: true,
       };
       const ok = await add({ id: crypto.randomUUID(), ...(online ? { libraryId: s.id } : {}),
@@ -63,7 +76,7 @@ export function LibraryDialog({ close, add, items }: {
       else setError("Chưa thêm được món đồ. Vui lòng kiểm tra và thử lại.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chưa thêm được món đồ.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setProcessingId(""); }
   }
   return <Dialog title="Chọn từ thư viện" close={close} className="library-modal">
     <div className="library-dialog">
@@ -87,8 +100,10 @@ export function LibraryDialog({ close, add, items }: {
         {filtered.slice(0, limit).map((s) => <article key={s.id}>
           <img src={s.image} alt={s.name} loading="lazy" />
           <strong>{s.name}</strong><small>{label(category, s.category)} · {s.color} · {genderLabels[s.gender]}</small>
+          <small>{["Giày", "Túi"].includes(category.find(c => c.id === s.category)?.base ?? "")
+            ? "Giữ ảnh gốc" : s.cutoutImage ? "Đã tách nền và xử lý ảnh" : "Sẽ tách nền trước khi lưu"}</small>
           <button disabled={busy} onClick={() => void choose(s)}>
-            {isAdded(s.id) ? "Đã thêm" : "Thêm vào tủ"}
+            {isAdded(s.id) ? "Đã thêm" : processingId === s.id ? "Đang xử lý…" : "Thêm vào tủ"}
           </button>
           {duplicateNotice === s.id && <small role="status">Mẫu này đã có trong tủ đồ của bạn.</small>}
         </article>)}

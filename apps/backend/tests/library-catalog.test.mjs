@@ -10,6 +10,8 @@ test("all catalog photos exist and the 15 test garments include camera cutouts",
   assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
   for (const entry of entries) {
     assert.equal((await sharp(await library.photo(entry.id)).metadata()).format, "webp");
+    if (entry.base !== "Giày" && entry.base !== "Túi")
+      assert.equal(entry.hasCutout, true, entry.id + " must have a prepared cutout");
     if (entry.hasCutout) {
       const image = sharp(await library.cutout(entry.id));
       assert.equal((await image.metadata()).hasAlpha, true);

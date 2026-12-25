@@ -28,6 +28,11 @@ test("library samples become private wardrobe items", async () => {
     const draft = { id: crypto.randomUUID(), libraryId: sample.id, category: rows[0].category,
       name: sample.name, color: sample.color, style: sample.style, status: states[0] };
     assert.equal((await request("items", { ...draft, libraryId: "missing" }, cookie)).status, 400);
+    assert.equal((await request("items", draft, cookie)).status, 400);
+    const opaque = "data:image/webp;base64," + image.toString("base64");
+    assert.equal((await request("items", { ...draft, tryOnImage: opaque }, cookie)).status, 400);
+    sample.hasCutout = true;
+    library.cutout = async () => image;
     const saved = await request("items", draft, cookie);
     assert.equal(saved.status, 200);
     const items = await saved.json();
@@ -47,11 +52,11 @@ test("library samples become private wardrobe items", async () => {
     assert.equal(updated.fromLibrary, true);
     assert.equal(updated.sourceLibraryId, sample.id);
     assert.equal(updated.image, originalImage);
-    assert.equal(photos.size, 1);
+    assert.equal(photos.size, 2);
     const [count] = await db.tx((q) => q(
       "SELECT count(*)::int AS n FROM garment_images WHERE garment_id=$1", [updated.id],
     ));
-    assert.equal(count.n, 1);
+    assert.equal(count.n, 2);
     assert.ok(items[0].image.startsWith("/api/photos/"));
     const retainedPhoto = await request(updated.image.slice(5), null, cookie);
     assert.equal(retainedPhoto.status, 200);

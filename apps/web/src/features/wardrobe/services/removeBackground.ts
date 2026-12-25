@@ -1,6 +1,28 @@
 import { preparePhoto } from "./preparePhoto";
+import { hasCutout } from "./wardrobeImage";
 
 export type MattingTarget = "auto" | "upper" | "blazer" | "dress" | "skirt" | "pants";
+
+export async function removeBackgroundAuto(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
+  if (await hasCutout(file)) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw Error("Không thể xử lý ảnh.");
+      ctx.drawImage(bitmap, 0, 0);
+      return await finishPhoto(canvas, brightness, sharpness, 0);
+    } finally { bitmap.close(); }
+  }
+  try {
+    return await removeBackgroundV1(file, target, brightness, sharpness);
+  } catch (error) {
+    // The optional local service may be absent in a fresh demo installation.
+    if (!(error instanceof Error) || !error.message.startsWith("Chưa kết nối được dịch vụ")) throw error;
+    return removeBackground(file, brightness, sharpness, 0);
+  }
+}
 
 export async function removeBackgroundV1(file: File, target: MattingTarget, brightness = 100, sharpness = 0): Promise<string> {
   let response: Response;

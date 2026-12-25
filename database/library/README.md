@@ -21,3 +21,5 @@ trang phục và ảnh riêng của người dùng. Thư viện chung được q
 và thư mục `assets`, không chứa dữ liệu cá nhân.
 
 Danh mục hiện có 96 mẫu từ thư viện ban đầu và 15 mẫu nam số 41–55 từ bộ kiểm thử. Với bộ 15 mẫu, ảnh nền trắng dùng để xem trong thư viện, còn ảnh WebP trong suốt tương ứng được lưu riêng cho camera. Mười nền kiểm thử của mỗi mẫu không tạo thêm bản sao trong danh mục.
+
+Thư viện hiện có 76 ảnh tách nền cho áo, áo khoác, quần và váy. Khi thêm vào tủ, ảnh gốc và ảnh trong suốt được lưu riêng. Giày và túi giữ ảnh gốc. Có thể chuẩn bị ảnh cho mẫu mới bằng tools/matting/prepare_library_cutouts.py với mô hình ONNX và SAM cài sẵn trên máy. Hãy kiểm tra ảnh kết quả trước khi thêm vào manifest.

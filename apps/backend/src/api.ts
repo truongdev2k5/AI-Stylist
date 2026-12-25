@@ -16,6 +16,7 @@ import type { AuthPort } from "./infrastructure/auth/supabase.ts";
 import {
   type StoragePort,
   decodePhoto,
+  decodeCutout,
 } from "./infrastructure/storage/private.ts";
 import { items, garment, save, checkLibraryDuplicate } from "./modules/wardrobe/items.ts";
 import { fileLibrary, type LibraryPort } from "./modules/wardrobe/library.ts";
@@ -194,6 +195,13 @@ export function createApi(
             if (entry?.hasCutout && library.cutout) {
               const next = crypto.randomUUID();
               await storage.put(next, await library.cutout(entry.id));
+              keys.push(next);
+              tryOnKey = next;
+            } else if (entry && entry.base !== "Giày" && entry.base !== "Túi") {
+              if (!g.tryOnImage?.startsWith("data:")) fail(400, "Cần tách nền và xử lý ảnh trước khi thêm trang phục.");
+              const bytes = await decodeCutout(g.tryOnImage);
+              const next = crypto.randomUUID();
+              await storage.put(next, bytes);
               keys.push(next);
               tryOnKey = next;
             }

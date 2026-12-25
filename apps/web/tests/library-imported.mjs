@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 
@@ -24,6 +25,26 @@ try {
   await card.locator("img").evaluate(img => img.decode());
   await card.getByRole("button", { name: "Thêm vào tủ" }).click();
   await card.getByRole("button", { name: "Đã thêm" }).waitFor();
+  await dialog.getByLabel("Tìm mẫu").fill("Sơ mi sọc");
+  const shirt = dialog.locator("article").first();
+  await shirt.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await shirt.getByRole("button", { name: "Đã thêm" }).waitFor();
+  await dialog.getByLabel("Tìm mẫu").fill("Loafer đế dày");
+  const shoe = dialog.locator("article").first();
+  await shoe.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await shoe.getByRole("button", { name: "Đã thêm" }).waitFor();
+  const saved = await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open("ai-stylist-wardrobe", 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      const read = db.transaction("workspaces").objectStore("workspaces").getAll();
+      read.onsuccess = () => { resolve(read.result.flat()); db.close(); };
+      read.onerror = () => reject(read.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  assert.ok(saved.find(item => item.name === "Sơ mi sọc")?.tryOnImage?.startsWith("data:image/"));
+  assert.equal(saved.find(item => item.name === "Loafer đế dày")?.tryOnImage, undefined);
   await dialog.getByRole("button", { name: "Đóng" }).click();
   await page.getByRole("button", { name: "Phòng thử đồ" }).click();
   await page.getByRole("button", { name: "Áo dài nam tím hoa văn" }).click();
@@ -32,6 +53,22 @@ try {
   await page.getByRole("button", { name: "Phòng thử đồ" }).click();
   await page.getByRole("button", { name: "Áo dài nam tím hoa văn" }).click();
   assert.equal(matting, 0);
+  await page.getByRole("button", { name: "Tủ đồ", exact: false }).first().click();
+  await page.route("http://127.0.0.1:8765/matting**", async route => {
+    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    return route.fulfill({ status: 200, headers, contentType: "image/webp",
+      body: await readFile("database/library/assets/male-ao-041.cutout.webp") });
+  });
+  await page.getByRole("button", { name: "Thêm món đồ" }).click();
+  const form = page.getByRole("dialog", { name: "Thêm món đồ" });
+  await form.locator('input[name="photo"]').setInputFiles("database/library/assets/ao-001.webp");
+  await form.getByLabel("Tên món đồ").fill("Áo tải lên kiểm thử");
+  await form.getByLabel("Màu sắc").fill("Xanh");
+  await form.getByRole("button", { name: "Lưu món đồ" }).click();
+  await page.getByText("Áo tải lên kiểm thử", { exact: true }).waitFor();
+  assert.ok(matting > 0);
   console.log("PASS — library image, saved cutout and camera selection after reload");
 } finally {
   await browser?.close();

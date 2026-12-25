@@ -5,7 +5,8 @@
     "name": "Sơ mi sọc",
     "color": "Xanh nhạt",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-002",
@@ -13,7 +14,8 @@
     "name": "Blouse tay phồng",
     "color": "Xanh nhạt",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-003",
@@ -21,7 +23,8 @@
     "name": "Cardigan cài nút",
     "color": "Be",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-004",
@@ -29,7 +32,8 @@
     "name": "Áo len cổ lọ",
     "color": "Kem",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-005",
@@ -37,7 +41,8 @@
     "name": "Polo viền cổ",
     "color": "Xanh navy",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-006",
@@ -45,7 +50,8 @@
     "name": "Blouse hoa cổ vuông",
     "color": "Hồng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-007",
@@ -53,7 +59,8 @@
     "name": "Sơ mi tay ngắn",
     "color": "Be",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-008",
@@ -61,7 +68,8 @@
     "name": "Blouse cổ trụ",
     "color": "Xanh ô liu",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-ao-009",
@@ -69,7 +77,8 @@
     "name": "Blouse trễ vai",
     "color": "Trắng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-ao-010",
@@ -77,7 +86,8 @@
     "name": "Áo sát nách cổ cao",
     "color": "Đỏ đô",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-011",
@@ -85,7 +95,8 @@
     "name": "Áo len đan vặn thừng",
     "color": "Xám",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-012",
@@ -93,7 +104,8 @@
     "name": "Blouse cổ ren",
     "color": "Trắng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-ao-013",
@@ -101,7 +113,8 @@
     "name": "Áo quấn thắt eo",
     "color": "Hồng bụi",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-014",
@@ -109,7 +122,8 @@
     "name": "Áo thun sọc ngang",
     "color": "Trắng đen",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-015",
@@ -117,7 +131,8 @@
     "name": "Sơ mi tay ngắn",
     "color": "Xanh lá nhạt",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-016",
@@ -125,7 +140,8 @@
     "name": "Blouse ren tay ngắn",
     "color": "Trắng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-ao-017",
@@ -133,7 +149,8 @@
     "name": "Áo hai dây cổ đổ",
     "color": "Be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-018",
@@ -141,7 +158,8 @@
     "name": "Áo thun cổ tròn",
     "color": "Cam đất",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-019",
@@ -149,7 +167,8 @@
     "name": "Sơ mi denim",
     "color": "Xanh denim",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-020",
@@ -157,7 +176,8 @@
     "name": "Áo thun cổ tròn",
     "color": "Đen",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "quan-vay-001",
@@ -165,7 +185,8 @@
     "name": "Quần jeans ống thẳng",
     "color": "Xanh denim",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "quan-vay-002",
@@ -173,7 +194,8 @@
     "name": "Quần ống rộng rút dây",
     "color": "Be",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "quan-vay-003",
@@ -181,7 +203,8 @@
     "name": "Quần tây ống thẳng",
     "color": "Kem",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "quan-vay-004",
@@ -189,7 +212,8 @@
     "name": "Quần cargo",
     "color": "Xanh rêu",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-quan-vay-005",
@@ -197,7 +221,8 @@
     "name": "Chân váy xếp ly",
     "color": "Hồng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-quan-vay-006",
@@ -205,7 +230,8 @@
     "name": "Chân váy denim ngắn",
     "color": "Xanh denim",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-quan-vay-007",
@@ -213,7 +239,8 @@
     "name": "Chân váy bút chì",
     "color": "Xanh navy",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-quan-vay-008",
@@ -221,7 +248,8 @@
     "name": "Chân váy hoa dáng dài",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-quan-vay-009",
@@ -229,7 +257,8 @@
     "name": "Chân váy quấn",
     "color": "Nâu be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "quan-vay-010",
@@ -237,7 +266,8 @@
     "name": "Quần tây ống rộng",
     "color": "Đen",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-001",
@@ -245,7 +275,8 @@
     "name": "Đầm hoa tay ngắn",
     "color": "Xanh navy",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-002",
@@ -253,7 +284,8 @@
     "name": "Đầm sơ mi thắt eo",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-003",
@@ -261,7 +293,8 @@
     "name": "Đầm xếp ly cổ bẻ",
     "color": "Be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-004",
@@ -269,7 +302,8 @@
     "name": "Đầm hai dây cổ đổ",
     "color": "Xanh lục",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-005",
@@ -277,7 +311,8 @@
     "name": "Đầm hoa tay phồng",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-006",
@@ -285,7 +320,8 @@
     "name": "Đầm suông kẻ ô",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-007",
@@ -293,7 +329,8 @@
     "name": "Đầm quấn tay dài",
     "color": "Đỏ đô",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-008",
@@ -301,7 +338,8 @@
     "name": "Đầm len ôm dáng",
     "color": "Be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-009",
@@ -309,7 +347,8 @@
     "name": "Đầm tay phồng nhún eo",
     "color": "Xanh nhạt",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-010",
@@ -317,7 +356,8 @@
     "name": "Đầm nhung tay dài",
     "color": "Đỏ rượu",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-011",
@@ -325,7 +365,8 @@
     "name": "Đầm ren thắt eo",
     "color": "Trắng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-012",
@@ -333,7 +374,8 @@
     "name": "Đầm blazer",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-013",
@@ -341,7 +383,8 @@
     "name": "Đầm kẻ cổ vuông",
     "color": "Xanh xám",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-014",
@@ -349,7 +392,8 @@
     "name": "Đầm tầng tay phồng",
     "color": "Hồng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-015",
@@ -357,7 +401,8 @@
     "name": "Đầm yếm thắt eo",
     "color": "Cam đất",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-016",
@@ -365,7 +410,8 @@
     "name": "Đầm cổ yếm xếp ly",
     "color": "Vàng be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "female-vay-lien-017",
@@ -373,7 +419,8 @@
     "name": "Đầm đen tay phồng",
     "color": "Đen",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-001",
@@ -381,7 +428,8 @@
     "name": "Áo khoác có mũ phối màu",
     "color": "Kem tím",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-002",
@@ -389,7 +437,8 @@
     "name": "Áo khoác chần bông",
     "color": "Xanh ô liu",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-003",
@@ -397,7 +446,8 @@
     "name": "Jacket da khóa chéo",
     "color": "Nâu",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-khoac-004",
@@ -405,7 +455,8 @@
     "name": "Áo khoác len dáng dài",
     "color": "Be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-005",
@@ -413,7 +464,8 @@
     "name": "Bomber trơn",
     "color": "Xanh rêu",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-khoac-006",
@@ -421,7 +473,8 @@
     "name": "Áo khoác tweed cài nút",
     "color": "Kem",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-007",
@@ -429,7 +482,8 @@
     "name": "Jacket denim",
     "color": "Xanh denim",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-khoac-008",
@@ -437,7 +491,8 @@
     "name": "Trench coat thắt eo",
     "color": "Be",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-009",
@@ -445,7 +500,8 @@
     "name": "Blazer một hàng nút",
     "color": "Đen",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "female-ao-khoac-010",
@@ -453,7 +509,8 @@
     "name": "Áo ghi lê phao",
     "color": "Hồng",
     "style": "",
-    "gender": "female"
+    "gender": "female",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-011",
@@ -461,7 +518,8 @@
     "name": "Jacket da cổ bẻ",
     "color": "Nâu",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-012",
@@ -469,7 +527,8 @@
     "name": "Blazer dáng suông",
     "color": "Xanh nhạt",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-013",
@@ -477,7 +536,8 @@
     "name": "Jacket denim túi ngực",
     "color": "Xanh denim",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "ao-khoac-014",
@@ -485,7 +545,8 @@
     "name": "Jacket cổ bẻ",
     "color": "Nâu đỏ",
     "style": "",
-    "gender": "unspecified"
+    "gender": "unspecified",
+    "hasCutout": true
   },
   {
     "id": "giay-001",
@@ -767,7 +828,6 @@
     "style": "",
     "gender": "female"
   },
-
   {
     "id": "male-ao-041",
     "base": "Áo",
@@ -777,7 +837,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-042",
     "base": "Áo",
@@ -787,7 +846,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-043",
     "base": "Áo",
@@ -797,7 +855,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-044",
     "base": "Áo",
@@ -807,7 +864,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-045",
     "base": "Áo",
@@ -817,7 +873,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-046",
     "base": "Áo",
@@ -827,7 +882,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-047",
     "base": "Áo",
@@ -837,7 +891,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-048",
     "base": "Áo",
@@ -847,7 +900,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-049",
     "base": "Áo",
@@ -857,7 +909,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-050",
     "base": "Áo",
@@ -867,7 +918,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-051",
     "base": "Áo",
@@ -877,7 +927,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-052",
     "base": "Áo",
@@ -887,7 +936,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-053",
     "base": "Áo",
@@ -897,7 +945,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-054",
     "base": "Áo",
@@ -907,7 +954,6 @@
     "gender": "male",
     "hasCutout": true
   },
-
   {
     "id": "male-ao-055",
     "base": "Áo",
