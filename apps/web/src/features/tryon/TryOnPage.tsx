@@ -66,7 +66,8 @@ export function TryOnPage({ items, saveImage, openWardrobe }: {
   const shirt = shirts.find(i => i.id === shirtId);
   const trouser = pants.find(i => i.id === pantsId);
   const [cutouts, setCutouts] = useState<Record<string, CutoutState>>({});
-  const [processing, setProcessing] = useState(false);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+  const processing = processingId !== null;
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -84,16 +85,18 @@ export function TryOnPage({ items, saveImage, openWardrobe }: {
 
   async function cutAndSave(item: WardrobeItem, kind: "upper" | "pants") {
     if (processing) return;
-    setProcessing(true); setNotice("");
+    setProcessingId(item.id); setNotice("");
     try {
       const blob = await wardrobeImage(item);
       const file = new File([blob], "wardrobe-image", { type: blob.type });
       const image = await removeBackgroundV1(file, kind);
+      if (!(await hasCutout(await imageBlob(image)))) throw Error("Ảnh sau tách chưa có nền trong suốt hợp lệ. Hãy thử ảnh khác.");
       if (!(await saveImage(item.id, image))) throw Error("Chưa lưu được ảnh vào tủ.");
-      setNotice("Đã tách nền và lưu vào tủ đồ.");
+      if (kind === "upper") setShirtId(item.id); else setPantsId(item.id);
+      setNotice("Đã tách nền, lưu và chọn " + item.name + " để thử trên camera.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Không tách được nền.");
-    } finally { setProcessing(false); }
+    } finally { setProcessingId(null); }
   }
 
   useEffect(() => {
@@ -163,17 +166,15 @@ export function TryOnPage({ items, saveImage, openWardrobe }: {
     <div className="tryon-layout">
       <div className="tryon-controls">
         <WardrobeShelf title="Ngăn áo trong tủ" items={shirts} selected={shirtId}
-          states={cutouts} disabled={processing} onSelect={setShirtId} />
+          states={cutouts} processingId={processingId} onSelect={setShirtId}
+          onCutout={item => cutAndSave(item, "upper")} />
         {loadingShirt && <p>Đang chuẩn bị áo…</p>}
         {shirtError && <p role="alert">{shirtError}</p>}
-        {shirt && cutouts[shirt.id] === "needs-cutout" &&
-          <button disabled={processing} onClick={() => cutAndSave(shirt, "upper")}>Tách nền và lưu áo vào tủ</button>}
         <WardrobeShelf title="Ngăn quần trong tủ" items={pants} selected={pantsId}
-          states={cutouts} disabled={processing} onSelect={setPantsId} />
+          states={cutouts} processingId={processingId} onSelect={setPantsId}
+          onCutout={item => cutAndSave(item, "pants")} />
         {loadingPants && <p>Đang chuẩn bị quần…</p>}
         {pantsError && <p role="alert">{pantsError}</p>}
-        {trouser && cutouts[trouser.id] === "needs-cutout" &&
-          <button disabled={processing} onClick={() => cutAndSave(trouser, "pants")}>Tách nền và lưu quần vào tủ</button>}
         {processing && <p role="status">Đang tách nền trên máy, có thể mất vài phút…</p>}
         {notice && <p role="status">{notice}</p>}
         <p>Chọn món có nền trong suốt để thử ngay. Món còn nền có thể tách bằng dịch vụ v1.0. Quần hiển thị phía sau gấu áo.</p>

@@ -67,12 +67,17 @@ try {
   const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
   await page.route("http://127.0.0.1:8765/matting?*", async route => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
-    return route.fulfill({ status: 200, contentType: "image/png", headers: cors, body: Buffer.from(png, "base64") });
+    const output = route.request().url().includes("target=pants") ? pantsPng : png;
+    return route.fulfill({ status: 200, contentType: "image/png", headers: cors, body: Buffer.from(output, "base64") });
   });
-  await page.getByRole("button", { name: /Sơ mi trắng công sở.*Cần tách nền/ }).click();
-  await page.getByRole("button", { name: "Tách nền và lưu áo vào tủ" }).click();
-  await page.getByText("Đã tách nền và lưu vào tủ đồ.").waitFor();
-  await page.getByRole("button", { name: /Sơ mi trắng công sở.*Có nền trong suốt/ }).waitFor();
+  await page.getByRole("button", { name: "Tách nền Sơ mi trắng công sở" }).click();
+  await page.getByText("Đã tách nền, lưu và chọn Sơ mi trắng công sở để thử trên camera.").waitFor();
+  const selectedShirt = page.getByRole("button", { name: /Sơ mi trắng công sở.*Có nền trong suốt/ });
+  assert.equal(await selectedShirt.getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Tách nền Quần tây ống rộng" }).click();
+  await page.getByText("Đã tách nền, lưu và chọn Quần tây ống rộng để thử trên camera.").waitFor();
+  const selectedPants = page.getByRole("button", { name: /Quần tây ống rộng.*Có nền trong suốt/ });
+  assert.equal(await selectedPants.getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: /Áo thử Camera.*Có nền trong suốt/ }).click();
   await page.getByRole("button", { name: /Quần thử Camera.*Có nền trong suốt/ }).click();
   await page.getByText("Đang chuẩn bị áo…").waitFor({ state: "hidden", timeout: 20000 });
