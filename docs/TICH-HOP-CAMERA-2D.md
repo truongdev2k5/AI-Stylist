@@ -9,9 +9,9 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Mở địa chỉ Vite hiển thị, vào **Phòng thử đồ**, chọn một áo và tùy chọn một quần từ tủ, rồi bật camera. Có sẵn 15 áo nam kiểm thử và một quần mẫu trong danh sách. Trình duyệt cần cấp quyền camera và chạy qua localhost hoặc HTTPS. Camera chỉ bật khi nhấn nút và dừng khi rời trang. MediaPipe cùng model và WASM được phục vụ từ dự án.
+Mở địa chỉ Vite hiển thị, vào **Phòng thử đồ**, chọn một áo và tùy chọn một quần trong hai ngăn lấy từ tủ đồ, rồi bật camera. Trình duyệt cần cấp quyền camera và chạy qua localhost hoặc HTTPS. Camera chỉ bật khi nhấn nút và dừng khi rời trang. MediaPipe cùng model và WASM được phục vụ từ dự án.
 
-Ảnh dùng cho thử đồ cần là ảnh chính diện với nền trong suốt. Ảnh mẫu dạng ô hoặc ảnh còn nền sẽ được báo lỗi. Để thay ảnh một món, mở món đồ, chọn Sửa, tải ảnh và xử lý rồi chọn dùng ảnh đã tách nền trước khi lưu. Có thể thử riêng một áo hoặc phối một áo với một quần. Quần được vẽ dưới gấu áo. Chưa triển khai che khuất bàn tay, mặt và nhiều lớp áo của luồng 6.
+Ảnh dùng cho thử đồ cần là ảnh chính diện với nền trong suốt. Món còn nền được đánh dấu **Cần tách nền**. Chọn món rồi nhấn **Tách nền và lưu vào tủ** khi dịch vụ v1.0 đang chạy. Món đã có nền trong suốt có thể chọn ngay. Một số ảnh có hình dạng không phù hợp với Camera 2D sẽ hiện thông báo khi chọn. Có thể thay ảnh trong phần Sửa của tủ đồ. Có thể thử riêng một áo hoặc phối một áo với một quần. Quần được vẽ dưới gấu áo. Chưa triển khai che khuất bàn tay, mặt và nhiều lớp áo của luồng 6.
 
 ## Tách nền v1.0 trên máy
 

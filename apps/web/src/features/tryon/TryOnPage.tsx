@@ -5,8 +5,9 @@ import { GarmentOverlay } from "./engine/GarmentOverlay";
 import { PantsOverlay } from "./engine/PantsOverlay";
 import { baseFit } from "./engine/mapping";
 import { usePose } from "./engine/use-pose";
-import { catalogRigs } from "./engine/rig";
-import { sampleShirts, samplePants } from "./sampleCatalog";
+import { WardrobeShelf, type CutoutState } from "./WardrobeShelf";
+import { wardrobeImage, hasCutout } from "./wardrobeImage";
+import { removeBackgroundV1 } from "../wardrobe/services/removeBackground";
 import "./tryon.css";
 
 async function imageBlob(src: string): Promise<Blob> {
@@ -39,7 +40,11 @@ async function transparentPants(src: string) {
   }
 }
 
-export function TryOnPage({ items }: { items: WardrobeItem[] }) {
+export function TryOnPage({ items, saveImage, openWardrobe }: {
+  items: WardrobeItem[];
+  saveImage: (id: string, image: string) => Promise<boolean>;
+  openWardrobe: () => void;
+}) {
   const available = items.filter(i => !i.archived && !i.deletedAt && !i.blocked && i.status !== "Đang giặt" && i.status !== "Tạm không dùng");
   const shirts = available.filter(i => i.category === "Áo" || i.category === "Áo khoác");
   const pants = available.filter(i => i.category === "Quần / váy" && !/váy/i.test(i.name));
@@ -58,38 +63,66 @@ export function TryOnPage({ items }: { items: WardrobeItem[] }) {
   const [starting, setStarting] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const [mirror, setMirror] = useState(true);
-  const sampleShirt = sampleShirts.find(i => i.id === shirtId);
-  const shirt = sampleShirt ?? shirts.find(i => i.id === shirtId);
-  const trouser = pantsId === samplePants.id ? samplePants : pants.find(i => i.id === pantsId);
+  const shirt = shirts.find(i => i.id === shirtId);
+  const trouser = pants.find(i => i.id === pantsId);
+  const [cutouts, setCutouts] = useState<Record<string, CutoutState>>({});
+  const [processing, setProcessing] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const candidates = items.filter(i => i.category === "Áo" || i.category === "Áo khoác" || i.category === "Quần / váy");
+    setCutouts({});
+    Promise.all(candidates.map(async item => {
+      try {
+        const ready = await hasCutout(await wardrobeImage(item));
+        return [item.id, ready ? "ready" : "needs-cutout"] as const;
+      } catch { return [item.id, "unavailable"] as const; }
+    })).then(entries => { if (!cancelled) setCutouts(Object.fromEntries(entries)); });
+    return () => { cancelled = true; };
+  }, [items]);
+
+  async function cutAndSave(item: WardrobeItem, kind: "upper" | "pants") {
+    if (processing) return;
+    setProcessing(true); setNotice("");
+    try {
+      const blob = await wardrobeImage(item);
+      const file = new File([blob], "wardrobe-image", { type: blob.type });
+      const image = await removeBackgroundV1(file, kind);
+      if (!(await saveImage(item.id, image))) throw Error("Chưa lưu được ảnh vào tủ.");
+      setNotice("Đã tách nền và lưu vào tủ đồ.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Không tách được nền.");
+    } finally { setProcessing(false); }
+  }
 
   useEffect(() => {
     let cancelled = false;
     setGarment(null); setShirtError(""); setLoadingShirt(false);
-    if (!shirtId) return;
-    if (!shirt?.image) { setShirtError("Món này chưa có ảnh PNG/WebP trong suốt."); return; }
+    if (!shirtId || !shirt || cutouts[shirtId] !== "ready") return;
     setLoadingShirt(true);
-    imageBlob(shirt.image).then(blob => prepareGarment(blob, shirt.name, sampleShirt ? catalogRigs[sampleShirt.catalogId] : undefined)).then(result => {
-      if (sampleShirt) result.catalogId = sampleShirt.catalogId;
+    wardrobeImage(shirt).then(blob => prepareGarment(blob, shirt.name)).then(result => {
       if (!cancelled) setGarment(result);
     }).catch(error => {
       if (!cancelled) setShirtError(error instanceof Error ? error.message : "Không đọc được ảnh áo.");
     }).finally(() => { if (!cancelled) setLoadingShirt(false); });
     return () => { cancelled = true; };
-  }, [shirtId, shirt?.image, shirt?.name, sampleShirt]);
+  }, [shirtId, shirt?.image, shirt?.tile, shirt?.name, cutouts[shirtId]]);
 
   useEffect(() => {
     let cancelled = false;
     setPantsImage(null); setPantsError(""); setLoadingPants(false);
-    if (!pantsId) return;
-    if (!trouser?.image) { setPantsError("Món này chưa có ảnh PNG/WebP trong suốt."); return; }
+    if (!pantsId || !trouser || cutouts[pantsId] !== "ready") return;
     setLoadingPants(true);
-    transparentPants(trouser.image).then(result => {
+    wardrobeImage(trouser).then(blob => URL.createObjectURL(blob)).then(async url => {
+      try { return await transparentPants(url); } finally { URL.revokeObjectURL(url); }
+    }).then(result => {
       if (!cancelled) setPantsImage(result);
     }).catch(error => {
       if (!cancelled) setPantsError(error instanceof Error ? error.message : "Không đọc được ảnh quần.");
     }).finally(() => { if (!cancelled) setLoadingPants(false); });
     return () => { cancelled = true; };
-  }, [pantsId, trouser?.image]);
+  }, [pantsId, trouser?.image, trouser?.tile, cutouts[pantsId]]);
 
   function stopCamera() {
     generation.current++;
@@ -129,25 +162,22 @@ export function TryOnPage({ items }: { items: WardrobeItem[] }) {
     <header><h1>Phòng thử đồ</h1><p>Thử áo và quần từ tủ đồ bằng Camera 2D.</p></header>
     <div className="tryon-layout">
       <div className="tryon-controls">
-        <label>Áo
-          <select aria-label="Áo" value={shirtId} onChange={e => setShirtId(e.target.value)}>
-            <option value="">Không mặc áo ảo</option>
-            <optgroup label="Tủ đồ">{shirts.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>
-            <optgroup label="15 áo nam kiểm thử">{sampleShirts.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>
-          </select>
-        </label>
+        <WardrobeShelf title="Ngăn áo trong tủ" items={shirts} selected={shirtId}
+          states={cutouts} disabled={processing} onSelect={setShirtId} />
         {loadingShirt && <p>Đang chuẩn bị áo…</p>}
         {shirtError && <p role="alert">{shirtError}</p>}
-        <label>Quần
-          <select aria-label="Quần" value={pantsId} onChange={e => setPantsId(e.target.value)}>
-            <option value="">Không mặc quần ảo</option>
-            {pants.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
-            <option value={samplePants.id}>{samplePants.name}</option>
-          </select>
-        </label>
+        {shirt && cutouts[shirt.id] === "needs-cutout" &&
+          <button disabled={processing} onClick={() => cutAndSave(shirt, "upper")}>Tách nền và lưu áo vào tủ</button>}
+        <WardrobeShelf title="Ngăn quần trong tủ" items={pants} selected={pantsId}
+          states={cutouts} disabled={processing} onSelect={setPantsId} />
         {loadingPants && <p>Đang chuẩn bị quần…</p>}
         {pantsError && <p role="alert">{pantsError}</p>}
-        <p>Chọn ảnh chính diện đã tách nền. Có thể tách nền khi thêm ảnh vào tủ đồ. Quần hiển thị phía sau gấu áo.</p>
+        {trouser && cutouts[trouser.id] === "needs-cutout" &&
+          <button disabled={processing} onClick={() => cutAndSave(trouser, "pants")}>Tách nền và lưu quần vào tủ</button>}
+        {processing && <p role="status">Đang tách nền trên máy, có thể mất vài phút…</p>}
+        {notice && <p role="status">{notice}</p>}
+        <p>Chọn món có nền trong suốt để thử ngay. Món còn nền có thể tách bằng dịch vụ v1.0. Quần hiển thị phía sau gấu áo.</p>
+        <button onClick={openWardrobe} disabled={processing}>Mở tủ đồ</button>
         {live || starting ? <button onClick={stopCamera}>Tắt camera</button> :
           <button className="primary" onClick={startCamera}>Bật camera</button>}
         <label className="tryon-check"><input type="checkbox" checked={mirror} onChange={e => setMirror(e.target.checked)} /> Gương</label>

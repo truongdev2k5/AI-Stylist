@@ -42,17 +42,40 @@ try {
     name: "shirt.png", mimeType: "image/png", buffer: Buffer.from(png, "base64"),
   });
   await page.getByRole("button", { name: "Lưu món đồ" }).click();
+  await page.getByRole("button", { name: "Thêm món đồ" }).click();
+  await page.getByLabel("Tên món đồ").fill("Quần thử Camera");
+  await page.getByLabel("Màu sắc").fill("Xanh");
+  await page.getByLabel("Nhóm đồ").selectOption({ label: "Quần / váy" });
+  const pantsPng = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 200; canvas.height = 300;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#345678";
+    ctx.fillRect(30, 20, 140, 75);
+    ctx.fillRect(30, 95, 60, 190);
+    ctx.fillRect(110, 95, 60, 190);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('input[name="photo"]').setInputFiles({
+    name: "pants.png", mimeType: "image/png", buffer: Buffer.from(pantsPng, "base64"),
+  });
+  await page.getByRole("button", { name: "Lưu món đồ" }).click();
   await page.getByRole("button", { name: "Phòng thử đồ" }).click();
-  for (let id = 41; id <= 55; id++) {
-    await page.getByLabel("Áo", { exact: true }).selectOption("sample:" + id);
-    await page.waitForTimeout(150);
-    await page.getByText("Đang chuẩn bị áo…").waitFor({ state: "hidden", timeout: 20000 });
-    assert.equal(await page.getByRole("alert").count(), 0, "Áo mẫu " + id);
-  }
-  await page.getByLabel("Quần", { exact: true }).selectOption("sample:pants");
-  await page.waitForTimeout(150);
-  await page.getByText("Đang chuẩn bị quần…").waitFor({ state: "hidden" });
-  await page.getByLabel("Áo", { exact: true }).selectOption({ label: "Áo thử Camera" });
+  await page.getByRole("group", { name: "Ngăn áo trong tủ" }).waitFor();
+  await page.getByRole("group", { name: "Ngăn quần trong tủ" }).waitFor();
+  assert.equal(await page.getByText(/15 áo nam kiểm thử/).count(), 0);
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
+  await page.route("http://127.0.0.1:8765/matting?*", async route => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: 200, contentType: "image/png", headers: cors, body: Buffer.from(png, "base64") });
+  });
+  await page.getByRole("button", { name: /Sơ mi trắng công sở.*Cần tách nền/ }).click();
+  await page.getByRole("button", { name: "Tách nền và lưu áo vào tủ" }).click();
+  await page.getByText("Đã tách nền và lưu vào tủ đồ.").waitFor();
+  await page.getByRole("button", { name: /Sơ mi trắng công sở.*Có nền trong suốt/ }).waitFor();
+  await page.getByRole("button", { name: /Áo thử Camera.*Có nền trong suốt/ }).click();
+  await page.getByRole("button", { name: /Quần thử Camera.*Có nền trong suốt/ }).click();
+  await page.getByText("Đang chuẩn bị áo…").waitFor({ state: "hidden", timeout: 20000 });
   await page.getByRole("button", { name: "Bật camera" }).click();
   await page.getByText("Đang nhận diện · CPU", { exact: true }).waitFor({ timeout: 60000 });
   assert.equal(await page.locator('video').evaluate(v => v.videoWidth > 0), true);

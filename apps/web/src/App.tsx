@@ -22,7 +22,7 @@ import {
 } from "./shared/session";
 import { AdminApp } from "../../admin/src/AdminApp";
 import { adminDemo, isLocked } from "./shared/access";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MessageSquareHeart,
   UserRound,
@@ -297,6 +297,8 @@ function Workspace({
   const [items, setItems] = useState(
     () => initialData?.items ?? wardrobe.load(session.id),
   );
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
   const catalog = useCatalog();
   const [view, navigate] = useState<Page>("Tủ đồ");
   const [reset, setReset] = useState(false);
@@ -305,7 +307,7 @@ function Workspace({
   const [warning, setWarning] = useState("");
   async function commit(next: Garment[], onError?: (message: string) => void) {
     if (online) {
-      const change = next.find((n) => !items.includes(n));
+      const change = next.find((n) => !itemsRef.current.includes(n));
       if (!change) return false;
       try {
         const updated = await api<Garment[]>("items", change);
@@ -319,14 +321,15 @@ function Workspace({
         return false;
       }
     }
-    setItems(next);
     try {
       wardrobe.save(next, session.id);
+      setItems(next);
       setWarning("");
     } catch {
       setWarning(
-        "Không thể lưu trên trình duyệt. Thay đổi chỉ giữ đến khi tải lại trang.",
+        "Không thể lưu trên trình duyệt. Hãy kiểm tra dung lượng lưu trữ.",
       );
+      return false;
     }
     return true;
   }
@@ -355,7 +358,10 @@ function Workspace({
             suggest={() => navigate("Gợi ý hôm nay")}
           />
         ) : view === "Phòng thử đồ" ? (
-          <TryOnPage items={items.map((i) => ({
+          <TryOnPage openWardrobe={() => navigate("Tủ đồ")} saveImage={async (id, image) => {
+            if (!itemsRef.current.some(i => i.id === id)) return false;
+            return commit(itemsRef.current.map(i => i.id === id ? { ...i, image } : i));
+          }} items={items.map((i) => ({
             ...i,
             category: catalog.category.find((c) => c.id === i.category)?.base ?? i.category,
           }))} />
